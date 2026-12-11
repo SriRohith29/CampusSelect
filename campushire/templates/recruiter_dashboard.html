@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}CampusHire — Recruiter Dashboard{% endblock %}
+{% block main_class %}recruiter-main{% endblock %}
+
+{% block content %}
+<div class="recruiter-page">
+  <header class="recruiter-page-heading">
+    <div>
+      <p class="eyebrow">Manage your campus openings</p>
+      <h1>Recruiter Dashboard</h1>
+      <p>Manage campus openings and publish new roles.</p>
+    </div>
+    <div class="recruiter-heading-actions">
+      <a class="button button--outline" href="{{ url_for('auth.company_profile') }}">
+        <span class="material-symbols-outlined" aria-hidden="true">business</span>
+        Company profile
+      </a>
+      <a class="button button--primary" href="{{ url_for('auth.create_job') }}">
+        <span class="material-symbols-outlined" aria-hidden="true">add</span>
+        Post a job
+      </a>
+    </div>
+  </header>
+
+  <section class="recruiter-company-status{% if not company.is_verified %} recruiter-company-status--pending{% endif %}" aria-label="Company verification">
+    <span class="material-symbols-outlined" aria-hidden="true">{% if company.is_verified %}verified{% else %}pending{% endif %}</span>
+    <div>
+      <strong>Company status: {{ "Verified" if company.is_verified else "Pending approval" }}</strong>
+      <p>
+        {% if company.is_verified %}
+          Your company is approved and can publish job openings.
+        {% else %}
+          Your company must be approved before you can publish jobs. Complete your company profile and contact CampusHire for review.
+        {% endif %}
+      </p>
+    </div>
+  </section>
+
+  <section class="recruiter-metrics" aria-label="Recruiter activity">
+    <article class="recruiter-metric-card">
+      <span class="recruiter-metric-icon material-symbols-outlined" aria-hidden="true">work</span>
+      <div>
+        <span>Open jobs</span>
+        <strong>{{ open_jobs|length }}</strong>
+      </div>
+    </article>
+    <article class="recruiter-metric-card">
+      <span class="recruiter-metric-icon recruiter-metric-icon--orange material-symbols-outlined" aria-hidden="true">group</span>
+      <div>
+        <span>Total applications</span>
+        <strong>{{ total_applications }}</strong>
+      </div>
+    </article>
+  </section>
+
+  <section class="recruiter-section" aria-labelledby="active-jobs-heading">
+    <div class="recruiter-section-heading">
+      <div>
+        <p class="eyebrow">Your opportunities</p>
+        <h2 id="active-jobs-heading">Active postings</h2>
+      </div>
+      <span class="recruiter-section-count">{{ open_jobs|length }} open</span>
+    </div>
+    {% if open_jobs %}
+      <div class="recruiter-job-list">
+        {% for job in open_jobs %}
+          <article class="recruiter-job-card">
+            <div class="recruiter-job-card-main">
+              <span class="recruiter-job-mark" aria-hidden="true">{{ company.name[0]|upper }}</span>
+              <div class="recruiter-job-copy">
+                <h3>{{ job.title }}</h3>
+                <p>
+                  {{ job.location or company.location or "Location not listed" }}
+                  <span aria-hidden="true"> · </span>
+                  {{ application_counts.get(job.id, 0) }} applicant{% if application_counts.get(job.id, 0) != 1 %}s{% endif %}
+                  {% if job.deadline %}<span aria-hidden="true"> · </span>Closes {{ job.deadline.strftime("%d %b") }}{% endif %}
+                </p>
+              </div>
+            </div>
+            <div class="recruiter-job-actions">
+              <a class="button button--outline recruiter-job-edit" href="{{ url_for('auth.recruiter_applicants', job_id=job.id) }}">Applicants</a>
+              <a class="button button--outline recruiter-job-edit" href="{{ url_for('auth.edit_job', job_id=job.id) }}">Edit</a>
+              <form action="{{ url_for('auth.close_job', job_id=job.id) }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="button button--close-job" type="submit">Close job</button>
+              </form>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="recruiter-empty-state">
+        <span class="material-symbols-outlined" aria-hidden="true">work_off</span>
+        <div>
+          <h3>No open jobs yet</h3>
+          <p>Publish an opening to start receiving student applications.</p>
+        </div>
+        {% if company.is_verified %}
+          <a class="button button--primary" href="{{ url_for('auth.create_job') }}">Post a job</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+
+  {% if closed_jobs %}
+    <section class="recruiter-section recruiter-closed-section" aria-labelledby="closed-jobs-heading">
+      <div class="recruiter-section-heading">
+        <div>
+          <p class="eyebrow">Past and expired roles</p>
+          <h2 id="closed-jobs-heading">Closed postings</h2>
+        </div>
+        <span class="recruiter-section-count">{{ closed_jobs|length }} closed</span>
+      </div>
+      <div class="recruiter-job-list">
+        {% for job in closed_jobs %}
+          <article class="recruiter-job-card recruiter-job-card--closed">
+            <div class="recruiter-job-card-main">
+              <span class="recruiter-job-mark" aria-hidden="true">{{ company.name[0]|upper }}</span>
+              <div class="recruiter-job-copy">
+                <h3>{{ job.title }}</h3>
+                <p>{{ job.location or company.location or "Location not listed" }} · {{ application_counts.get(job.id, 0) }} applicant{% if application_counts.get(job.id, 0) != 1 %}s{% endif %}</p>
+              </div>
+            </div>
+            <div class="recruiter-job-actions">
+              <span class="recruiter-closed-label">Closed</span>
+              <a class="button button--outline recruiter-job-edit" href="{{ url_for('auth.recruiter_applicants', job_id=job.id) }}">Applicants</a>
+              <a class="button button--outline recruiter-job-edit" href="{{ url_for('auth.edit_job', job_id=job.id) }}">Edit details</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

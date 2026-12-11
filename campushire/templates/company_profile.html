@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}CampusHire — Company Profile{% endblock %}
+{% block main_class %}recruiter-main{% endblock %}
+
+{% block content %}
+<div class="recruiter-page recruiter-form-page">
+  <header class="recruiter-page-heading">
+    <div>
+      <p class="eyebrow">Your organization</p>
+      <h1>Company Profile</h1>
+      <p>Keep your company information accurate for students and applicants.</p>
+    </div>
+    <a class="button button--outline" href="{{ url_for('auth.recruiter_dashboard') }}">
+      <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      Dashboard
+    </a>
+  </header>
+
+  <section class="recruiter-company-status{% if not company.is_verified %} recruiter-company-status--pending{% endif %}" aria-label="Company verification status">
+    <span class="material-symbols-outlined" aria-hidden="true">{% if company.is_verified %}verified{% else %}pending{% endif %}</span>
+    <div>
+      <strong>{{ "Approved company" if company.is_verified else "Approval pending" }}</strong>
+      <p>
+        {% if company.is_verified %}
+          Your company is approved to publish openings. Verification status is managed by CampusHire.
+        {% else %}
+          Only approved companies can publish jobs. Updating this profile does not automatically approve your company.
+        {% endif %}
+      </p>
+    </div>
+  </section>
+
+  <section class="recruiter-form-card" aria-labelledby="company-profile-form-title">
+    <div class="recruiter-section-heading">
+      <div>
+        <p class="eyebrow">Company information</p>
+        <h2 id="company-profile-form-title">Edit company profile</h2>
+      </div>
+      <span class="material-symbols-outlined" aria-hidden="true">business</span>
+    </div>
+    <form action="{{ url_for('auth.company_profile') }}" method="post" class="recruiter-form-grid">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field-group">
+        {{ form.name.label(class_="field-label") }}
+        {{ form.name(class_="text-input", maxlength=200, required=true) }}
+        {% for error in form.name.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="field-group">
+        {{ form.website.label(class_="field-label") }}
+        {{ form.website(class_="text-input", maxlength=2048, placeholder="https://example.com") }}
+        {% for error in form.website.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="field-group">
+        {{ form.industry.label(class_="field-label") }}
+        {{ form.industry(class_="text-input", maxlength=160, placeholder="Technology") }}
+        {% for error in form.industry.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="field-group">
+        {{ form.location.label(class_="field-label") }}
+        {{ form.location(class_="text-input", maxlength=200, placeholder="Bengaluru") }}
+        {% for error in form.location.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="field-group recruiter-field-wide">
+        {{ form.description.label(class_="field-label") }}
+        {{ form.description(class_="text-input recruiter-textarea", rows=5, maxlength=3000, placeholder="Tell students about your company, team, and mission.") }}
+        {% for error in form.description.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="recruiter-form-actions recruiter-field-wide">
+        <a class="button button--outline" href="{{ url_for('auth.recruiter_dashboard') }}">Cancel</a>
+        <button class="button button--primary" type="submit">
+          <span class="material-symbols-outlined" aria-hidden="true">save</span>
+          Save company profile
+        </button>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

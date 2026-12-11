@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}CampusHire — My Applications{% endblock %}
+
+{% block main_class %}applications-main{% endblock %}
+
+{% block content %}
+<div class="applications-page">
+  <header class="applications-header">
+    <div>
+      <p class="eyebrow">Keep track of your progress</p>
+      <h1>My Applications</h1>
+      <p>Track every stage from submission to final decision.</p>
+    </div>
+    <a class="button button--outline" href="{{ url_for('auth.job_search') }}">
+      <span class="material-symbols-outlined" aria-hidden="true">search</span>
+      Browse jobs
+    </a>
+  </header>
+
+  <nav class="application-filters" aria-label="Filter applications by status">
+    <a
+      class="application-filter-tab{% if status_filter == 'all' %} is-active{% endif %}"
+      href="{{ url_for('auth.my_applications') }}"
+      {% if status_filter == 'all' %}aria-current="page"{% endif %}
+    >All <span>{{ total_count }}</span></a>
+    {% for status in status_order %}
+      <a
+        class="application-filter-tab{% if status_filter == status.value %} is-active{% endif %}"
+        href="{{ url_for('auth.my_applications', status=status.value) }}"
+        {% if status_filter == status.value %}aria-current="page"{% endif %}
+      >{{ status_labels[status] }} <span>{{ status_counts.get(status, 0) }}</span></a>
+    {% endfor %}
+  </nav>
+
+  {% if applications %}
+    <div class="applications-layout">
+      <section class="application-list" aria-label="Your applications">
+        {% for application in applications %}
+          <a
+            class="application-card{% if selected_application and selected_application.id == application.id %} is-selected{% endif %}"
+            href="{{ url_for('auth.my_applications', status=status_filter if status_filter != 'all' else None, selected=application.id) }}"
+            {% if selected_application and selected_application.id == application.id %}aria-current="true"{% endif %}
+          >
+            <span class="company-mark" aria-hidden="true">{{ application.job.company.name[0]|upper }}</span>
+            <span class="application-card-copy">
+              <strong>{{ application.job.title }}</strong>
+              <span>{{ application.job.company.name }}</span>
+              <span>Applied {{ application.applied_at.strftime("%d %b %Y") }}</span>
+            </span>
+            <span class="status-badge status-badge--{{ application.status.value }}">
+              {{ status_labels[application.status] }}
+            </span>
+          </a>
+        {% endfor %}
+      </section>
+
+      {% if selected_application %}
+        <aside class="application-detail-panel" aria-labelledby="selected-application-title">
+          <div class="application-detail-heading">
+            <div class="company-mark" aria-hidden="true">{{ selected_application.job.company.name[0]|upper }}</div>
+            <div>
+              <p class="application-company-name">{{ selected_application.job.company.name }}</p>
+              <h2 id="selected-application-title">{{ selected_application.job.title }}</h2>
+            </div>
+          </div>
+          <div class="application-current-status">
+            <span>Current stage</span>
+            <span class="status-badge status-badge--{{ selected_application.status.value }}">
+              {{ status_labels[selected_application.status] }}
+            </span>
+          </div>
+          <a class="application-job-link" href="{{ url_for('auth.job_detail', job_id=selected_application.job_id) }}">
+            View job details
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          </a>
+
+          <section class="application-timeline-section" aria-labelledby="application-timeline-title">
+            <h3 id="application-timeline-title">Status timeline</h3>
+            <ol class="application-timeline">
+              {% for event in timeline %}
+                <li class="application-timeline-item{% if loop.last %} is-current{% endif %}">
+                  <span class="timeline-marker" aria-hidden="true">
+                    <span class="material-symbols-outlined">
+                      {% if event.status.value == "selected" %}emoji_events
+                      {% elif event.status.value == "interview" %}videocam
+                      {% elif event.status.value == "rejected" %}cancel
+                      {% elif event.status.value == "shortlisted" %}star
+                      {% elif event.status.value == "reviewing" %}visibility
+                      {% else %}check{% endif %}
+                    </span>
+                  </span>
+                  <div class="timeline-copy">
+                    <strong>{% if event.status.value == "submitted" %}Application submitted{% else %}{{ status_labels[event.status] }}{% endif %}</strong>
+                    {% if event.changed_at %}
+                      <time datetime="{{ event.changed_at.isoformat() }}">{{ event.changed_at.strftime("%d %b %Y") }}</time>
+                    {% else %}
+                      <span class="timeline-date-unavailable">Date not recorded</span>
+                    {% endif %}
+                    {% if event.note %}
+                      <p>{{ event.note }}</p>
+                    {% endif %}
+                  </div>
+                </li>
+              {% endfor %}
+            </ol>
+          </section>
+        </aside>
+      {% endif %}
+    </div>
+  {% else %}
+    <section class="applications-empty">
+      <span class="material-symbols-outlined" aria-hidden="true">assignment</span>
+      {% if status_filter == "all" %}
+        <h2>No applications yet</h2>
+        <p>When you apply to an opening, it will appear here with its current status and timeline.</p>
+        <a class="button button--primary" href="{{ url_for('auth.job_search') }}">Explore jobs</a>
+      {% else %}
+        <h2>No {{ status_filter_label|lower }} applications</h2>
+        <p>Try another status filter to find the application you are looking for.</p>
+        <a class="button button--outline" href="{{ url_for('auth.my_applications') }}">Show all applications</a>
+      {% endif %}
+    </section>
+  {% endif %}
+</div>
+
+<nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+  <a class="mobile-nav-link" href="{{ url_for('auth.student_dashboard') }}">
+    <span class="material-symbols-outlined" aria-hidden="true">home</span><span>Home</span>
+  </a>
+  <a class="mobile-nav-link" href="{{ url_for('auth.job_search') }}">
+    <span class="material-symbols-outlined" aria-hidden="true">work</span><span>Jobs</span>
+  </a>
+  <a class="mobile-nav-link is-active" href="{{ url_for('auth.my_applications') }}" aria-current="page">
+    <span class="material-symbols-outlined" aria-hidden="true">assignment</span><span>Applications</span>
+  </a>
+  <a class="mobile-nav-link" href="{{ url_for('auth.student_dashboard') }}#saved">
+    <span class="material-symbols-outlined" aria-hidden="true">bookmark</span><span>Saved</span>
+  </a>
+  <a class="mobile-nav-link" href="{{ url_for('auth.student_profile') }}">
+    <span class="material-symbols-outlined" aria-hidden="true">person</span><span>Profile</span>
+  </a>
+</nav>
+{% endblock %}

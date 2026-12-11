@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}CampusHire — {{ page_title }}{% endblock %}
+{% block main_class %}recruiter-main{% endblock %}
+
+{% block content %}
+<div class="recruiter-page recruiter-form-page">
+  <header class="recruiter-page-heading">
+    <div>
+      <p class="eyebrow">{{ company.name }}</p>
+      <h1>{{ page_title }}</h1>
+      <p>Share the role details students need to decide whether to apply.</p>
+    </div>
+    <a class="button button--outline" href="{{ url_for('auth.recruiter_dashboard') }}">
+      <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      Dashboard
+    </a>
+  </header>
+
+  {% if not can_publish %}
+    <section class="recruiter-company-status recruiter-company-status--pending" aria-label="Posting unavailable">
+      <span class="material-symbols-outlined" aria-hidden="true">pending</span>
+      <div>
+        <strong>Company approval required</strong>
+        <p>Your company must be approved before you can publish a job. <a href="{{ url_for('auth.company_profile') }}">Review your company profile</a> or contact CampusHire for approval.</p>
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="recruiter-form-card" aria-labelledby="job-form-title">
+    <div class="recruiter-section-heading">
+      <div>
+        <p class="eyebrow">Opportunity details</p>
+        <h2 id="job-form-title">{{ "Edit job details" if job else "Create a new opening" }}</h2>
+      </div>
+      <span class="material-symbols-outlined" aria-hidden="true">work</span>
+    </div>
+    <form action="{{ url_for('auth.edit_job', job_id=job.id) if job else url_for('auth.create_job') }}" method="post" class="recruiter-form-grid">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field-group recruiter-field-wide">
+        {{ form.title.label(class_="field-label") }}
+        {{ form.title(class_="text-input", maxlength=200, required=true, placeholder="e.g. Full-Stack Engineering Intern") }}
+        {% for error in form.title.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="field-group">
+        {{ form.job_type.label(class_="field-label") }}
+        {{ form.job_type(class_="text-input") }}
+        {% for error in form.job_type.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="field-group">
+        {{ form.work_mode.label(class_="field-label") }}
+        {{ form.work_mode(class_="text-input") }}
+        {% for error in form.work_mode.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="field-group">
+        {{ form.location.label(class_="field-label") }}
+        {{ form.location(class_="text-input", maxlength=200, placeholder="Bengaluru") }}
+        {% for error in form.location.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="field-group">
+        {{ form.compensation.label(class_="field-label") }}
+        {{ form.compensation(class_="text-input", maxlength=120, placeholder="₹35,000/month") }}
+        {% for error in form.compensation.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="field-group recruiter-field-wide">
+        {{ form.skills.label(class_="field-label") }}
+        {{ form.skills(class_="text-input", maxlength=1000, placeholder="React, TypeScript, Git") }}
+        {% for error in form.skills.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="field-group">
+        {{ form.deadline.label(class_="field-label") }}
+        {{ form.deadline(class_="text-input") }}
+        <p class="form-hint">Optional. Applications close after this date.</p>
+        {% for error in form.deadline.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="field-group recruiter-field-wide">
+        {{ form.eligibility.label(class_="field-label") }}
+        {{ form.eligibility(class_="text-input recruiter-textarea", rows=3, maxlength=2000, placeholder="B.Tech / MCA 2027 batch, 7.0+ CGPA") }}
+        {% for error in form.eligibility.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="field-group recruiter-field-wide">
+        {{ form.description.label(class_="field-label") }}
+        {{ form.description(class_="text-input recruiter-textarea", rows=6, maxlength=20000, required=true, placeholder="Outline responsibilities, team, and duration...") }}
+        {% for error in form.description.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="recruiter-form-actions recruiter-field-wide">
+        <a class="button button--outline" href="{{ url_for('auth.recruiter_dashboard') }}">Cancel</a>
+        <button class="button button--primary" type="submit"{% if not can_publish %} disabled aria-disabled="true"{% endif %}>
+          <span class="material-symbols-outlined" aria-hidden="true">{% if job %}save{% else %}publish{% endif %}</span>
+          {{ submit_label }}
+        </button>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

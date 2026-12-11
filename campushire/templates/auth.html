@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}CampusHire — Login & Register{% endblock %}
+
+{% block main_class %}auth-main{% endblock %}
+
+{% block content %}
+<div class="auth-layout">
+  <section class="auth-intro" aria-labelledby="auth-headline">
+    <div class="auth-intro-copy">
+      <span class="trust-badge">
+        <span class="material-symbols-outlined" aria-hidden="true">verified</span>
+        Trusted by 180+ campuses
+      </span>
+      <h1 id="auth-headline">Launch your career from campus to your first offer</h1>
+      <p>Discover verified internships and fresher roles, track every application stage, and connect directly with campus recruiters.</p>
+    </div>
+    <div class="illustration-frame">
+      <img
+        src="{{ url_for('static', filename='img/auth-illustration.png') }}"
+        alt="Students collaborating with laptops and career launch icons"
+      >
+    </div>
+  </section>
+
+  <section class="auth-card" aria-label="Account access">
+    <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+      <button
+        class="auth-tab{% if active_tab == 'login' %} is-active{% endif %}"
+        id="tab-login"
+        type="button"
+        role="tab"
+        aria-selected="{{ 'true' if active_tab == 'login' else 'false' }}"
+        aria-controls="panel-login"
+        data-auth-tab="login"
+      >Login</button>
+      <button
+        class="auth-tab{% if active_tab == 'register' %} is-active{% endif %}"
+        id="tab-register"
+        type="button"
+        role="tab"
+        aria-selected="{{ 'true' if active_tab == 'register' else 'false' }}"
+        aria-controls="panel-register"
+        data-auth-tab="register"
+      >Register</button>
+    </div>
+
+    <form
+      class="auth-form{% if active_tab != 'login' %} is-hidden{% endif %}"
+      id="panel-login"
+      role="tabpanel"
+      aria-labelledby="tab-login"
+      action="{{ url_for('auth.login') }}"
+      method="post"
+      novalidate
+    >
+      {{ login_form.hidden_tag() }}
+      {% if login_form.errors %}
+        <div class="form-errors" role="alert">Please check the highlighted fields.</div>
+      {% endif %}
+      <div class="field-group">
+        {{ login_form.email.label(class_="field-label", for="login-email") }}
+        <div class="input-wrap">
+          <span class="material-symbols-outlined input-icon" aria-hidden="true">mail</span>
+          {{ login_form.email(class_="text-input text-input--icon", id="login-email", placeholder="ananya.sharma@iitd.ac.in", autocomplete="email", required=true, aria_invalid="true" if login_form.email.errors else "false") }}
+        </div>
+        {% for error in login_form.email.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      </div>
+      <div class="field-group">
+        <div class="field-label-row">
+          {{ login_form.password.label(class_="field-label", for="login-password") }}
+        </div>
+        <div class="input-wrap">
+          <span class="material-symbols-outlined input-icon" aria-hidden="true">lock</span>
+          {{ login_form.password(class_="text-input text-input--icon text-input--password", id="login-password", placeholder="Enter your password", autocomplete="current-password", required=true, aria_invalid="true" if login_form.password.errors else "false") }}
+          <button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false" data-password-toggle="login-password">
+            <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+          </button>
+        </div>
+        {% for error in login_form.password.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      </div>
+      <button class="button button--primary auth-submit" type="submit">Sign in</button>
+      <p class="auth-switch-copy">New to CampusHire? <button type="button" class="text-action" data-auth-tab="register">Create an account</button></p>
+    </form>
+
+    <form
+      class="auth-form{% if active_tab != 'register' %} is-hidden{% endif %}"
+      id="panel-register"
+      role="tabpanel"
+      aria-labelledby="tab-register"
+      action="{{ url_for('auth.register') }}"
+      method="post"
+      novalidate
+    >
+      {{ registration_form.hidden_tag() }}
+      {% if registration_form.errors %}
+        <div class="form-errors" role="alert">Please review the details below and try again.</div>
+      {% endif %}
+      <fieldset class="role-picker">
+        <legend class="field-label">{{ registration_form.role.label.text }}</legend>
+        <div class="role-options">
+          {% for choice in registration_form.role.choices %}
+            {% set value = choice.value %}
+            {% set label = choice.label %}
+            <label class="role-option{% if registration_form.role.data == value %} is-selected{% endif %}" data-role-option="{{ value }}">
+              <input
+                type="radio"
+                name="{{ registration_form.role.name }}"
+                value="{{ value }}"
+                {% if registration_form.role.data == value %}checked{% endif %}
+                {% if registration_form.role.errors %}aria-invalid="true"{% endif %}
+              >
+              <span class="material-symbols-outlined" aria-hidden="true">{{ 'person' if value == 'student' else 'business_center' }}</span>
+              <span>{{ label }}</span>
+            </label>
+          {% endfor %}
+        </div>
+        {% for error in registration_form.role.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      </fieldset>
+
+      <div class="field-group">
+        <label class="field-label" for="{{ registration_form.full_name.id }}" data-name-label>
+          {{ 'Company name' if registration_form.role.data == 'recruiter' else 'Full name' }}
+        </label>
+        {{ registration_form.full_name(class_="text-input", placeholder="Ananya Sharma", autocomplete="name", required=true, aria_invalid="true" if registration_form.full_name.errors else "false") }}
+        {% for error in registration_form.full_name.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      </div>
+
+      <div class="field-group">
+        {{ registration_form.email.label(class_="field-label", for="register-email") }}
+        {{ registration_form.email(class_="text-input", id="register-email", placeholder="you@college.edu", autocomplete="email", required=true, aria_invalid="true" if registration_form.email.errors else "false") }}
+        {% for error in registration_form.email.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      </div>
+
+      <div class="field-group">
+        {{ registration_form.password.label(class_="field-label", for="register-password") }}
+        {{ registration_form.password(class_="text-input", id="register-password", placeholder="Minimum 8 characters", autocomplete="new-password", minlength="8", maxlength="128", required=true, aria_invalid="true" if registration_form.password.errors else "false") }}
+        {% for error in registration_form.password.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      </div>
+
+      <div class="terms-field">
+        {{ registration_form.terms(class_="terms-checkbox", required=true, aria_invalid="true" if registration_form.terms.errors else "false") }}
+        <div>
+          {{ registration_form.terms.label(class_="terms-copy") }}
+          {% for error in registration_form.terms.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        </div>
+      </div>
+      <button class="button button--primary auth-submit" type="submit">Create account</button>
+      <p class="auth-switch-copy">Already registered? <button type="button" class="text-action" data-auth-tab="login">Sign in</button></p>
+    </form>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (() => {
+    const tabs = document.querySelectorAll("[data-auth-tab]");
+    const panels = {
+      login: document.getElementById("panel-login"),
+      register: document.getElementById("panel-register"),
+    };
+
+    function showTab(name) {
+      Object.entries(panels).forEach(([key, panel]) => {
+        panel.classList.toggle("is-hidden", key !== name);
+        const tab = document.getElementById(`tab-${key}`);
+        tab.classList.toggle("is-active", key === name);
+        tab.setAttribute("aria-selected", String(key === name));
+      });
+    }
+
+    tabs.forEach((tab) => tab.addEventListener("click", () => showTab(tab.dataset.authTab)));
+
+    document.querySelectorAll("[data-role-option] input").forEach((input) => {
+      input.addEventListener("change", () => {
+        document.querySelectorAll("[data-role-option]").forEach((option) => {
+          option.classList.toggle("is-selected", option.contains(input) && input.checked);
+        });
+        const nameLabel = document.querySelector("[data-name-label]");
+        const nameInput = document.getElementById("full_name");
+        const isRecruiter = input.value === "recruiter" && input.checked;
+        nameLabel.textContent = isRecruiter ? "Company name" : "Full name";
+        nameInput.placeholder = isRecruiter ? "Your company" : "Ananya Sharma";
+        nameInput.autocomplete = isRecruiter ? "organization" : "name";
+      });
+    });
+
+    document.querySelectorAll("[data-password-toggle]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const input = document.getElementById(button.dataset.passwordToggle);
+        const showPassword = input.type === "password";
+        input.type = showPassword ? "text" : "password";
+        button.setAttribute("aria-pressed", String(showPassword));
+        button.setAttribute("aria-label", showPassword ? "Hide password" : "Show password");
+        button.querySelector(".material-symbols-outlined").textContent = showPassword ? "visibility_off" : "visibility";
+      });
+    });
+  })();
+</script>
+{% endblock %}

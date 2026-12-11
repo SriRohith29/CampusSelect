@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+
+{% block title %}CampusHire — {{ job.title }}{% endblock %}
+
+{% block main_class %}job-detail-main{% endblock %}
+
+{% block content %}
+<div class="job-detail-page">
+  <a class="job-detail-back" href="{{ url_for('auth.job_search') }}">
+    <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+    Back to jobs
+  </a>
+
+  <section class="job-detail-summary" aria-labelledby="job-title">
+    <div class="job-detail-company-mark" aria-hidden="true">{{ job.company.name[0]|upper }}</div>
+    <div class="job-detail-heading">
+      <div class="job-detail-badges">
+        <span class="verified-badge">
+          <span class="material-symbols-outlined" aria-hidden="true">verified</span>
+          Verified employer
+        </span>
+        {% if is_applied %}
+          <span class="job-status-badge job-status-badge--applied">Applied</span>
+        {% endif %}
+        {% if not is_open %}
+          <span class="job-status-badge job-status-badge--closed">Closed</span>
+        {% endif %}
+      </div>
+      <h1 id="job-title">{{ job.title }}</h1>
+      <p class="job-detail-company-name">{{ job.company.name }}</p>
+      <div class="job-detail-meta">
+        <span><span class="material-symbols-outlined" aria-hidden="true">location_on</span>{{ job.location or job.company.location or "Location not listed" }}</span>
+        <span><span class="material-symbols-outlined" aria-hidden="true">work</span>{{ job_types[job.job_type.value] }} · {{ work_modes[job.work_mode.value] }}</span>
+        <span><span class="material-symbols-outlined" aria-hidden="true">payments</span>{{ job.compensation or "Compensation not specified" }}</span>
+        {% if job.deadline %}
+          <span><span class="material-symbols-outlined" aria-hidden="true">event</span>Apply by {{ job.deadline.strftime("%d %b %Y") }}</span>
+        {% else %}
+          <span><span class="material-symbols-outlined" aria-hidden="true">event</span>No deadline listed</span>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <section class="job-detail-actions" aria-label="Job actions">
+    {% if is_applied %}
+      <button class="button button--primary job-action-button" type="button" disabled>
+        <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+        Applied
+      </button>
+    {% elif is_open %}
+      <button class="button button--primary job-action-button" type="button" data-open-dialog="apply-dialog">
+        <span class="material-symbols-outlined" aria-hidden="true">send</span>
+        Apply now
+      </button>
+    {% else %}
+      <button class="button button--primary job-action-button" type="button" disabled>
+        <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+        Closed
+      </button>
+    {% endif %}
+
+    {% if is_open %}
+      <form class="job-action-form" method="post" action="{{ url_for('auth.toggle_saved_job', job_id=job.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="return_to" value="details">
+        <button class="button button--outline job-action-button{% if is_saved %} is-saved{% endif %}" type="submit">
+          <span class="material-symbols-outlined" aria-hidden="true">{% if is_saved %}bookmark{% else %}bookmark_border{% endif %}</span>
+          {% if is_saved %}Saved{% else %}Save{% endif %}
+        </button>
+      </form>
+    {% else %}
+      <button class="button button--outline job-action-button" type="button" disabled title="Closed jobs cannot be saved">
+        <span class="material-symbols-outlined" aria-hidden="true">bookmark_border</span>
+        Save
+      </button>
+    {% endif %}
+
+    {% if has_reported %}
+      <button class="button button--text job-action-button" type="button" disabled>
+        <span class="material-symbols-outlined" aria-hidden="true">flag</span>
+        Reported
+      </button>
+    {% else %}
+      <button class="button button--text job-action-button" type="button" data-open-dialog="report-dialog">
+        <span class="material-symbols-outlined" aria-hidden="true">flag</span>
+        Report
+      </button>
+    {% endif %}
+  </section>
+
+  <div class="job-detail-content">
+    <div class="job-detail-sections">
+      <section class="job-detail-card" aria-labelledby="role-description-title">
+        <h2 id="role-description-title">Role description</h2>
+        <p class="job-detail-description">{{ job.description|striptags }}</p>
+      </section>
+
+      {% if job.eligibility %}
+        <section class="job-detail-card" aria-labelledby="eligibility-title">
+          <h2 id="eligibility-title">Eligibility</h2>
+          <p class="job-detail-description">{{ job.eligibility|striptags }}</p>
+        </section>
+      {% endif %}
+
+      <section class="job-detail-card" aria-labelledby="skills-title">
+        <h2 id="skills-title">Required skills</h2>
+        {% set skills = (job.skills or "").split(",") %}
+        {% if job.skills and job.skills|trim %}
+          <ul class="job-detail-skills">
+            {% for skill in skills %}
+              {% if skill.strip() %}
+                <li>{{ skill.strip() }}</li>
+              {% endif %}
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="job-detail-muted">No specific skills listed.</p>
+        {% endif %}
+      </section>
+    </div>
+
+    <aside class="job-detail-sidebar">
+      <section class="job-detail-card" aria-labelledby="job-overview-title">
+        <h2 id="job-overview-title">Job overview</h2>
+        <dl class="job-overview-list">
+          <div><dt>Company</dt><dd>{{ job.company.name }}</dd></div>
+          <div><dt>Job type</dt><dd>{{ job_types[job.job_type.value] }}</dd></div>
+          <div><dt>Work mode</dt><dd>{{ work_modes[job.work_mode.value] }}</dd></div>
+          <div><dt>Location</dt><dd>{{ job.location or job.company.location or "Not listed" }}</dd></div>
+          <div><dt>Compensation</dt><dd>{{ job.compensation or "Not specified" }}</dd></div>
+          <div>
+            <dt>Application deadline</dt>
+            <dd>{% if job.deadline %}{{ job.deadline.strftime("%d %b %Y") }}{% else %}Not listed{% endif %}</dd>
+          </div>
+        </dl>
+      </section>
+      <p class="job-detail-posted">Posted {{ job.created_at.strftime("%d %b %Y") }}</p>
+    </aside>
+  </div>
+</div>
+
+{% if is_open and not is_applied %}
+  <dialog class="job-action-dialog" id="apply-dialog" aria-labelledby="apply-dialog-title">
+    <div class="job-dialog-panel">
+      <div class="job-dialog-heading">
+        <h2 id="apply-dialog-title">Confirm application</h2>
+        <button class="icon-button" type="button" data-close-dialog aria-label="Close application dialog">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <p class="job-dialog-intro">
+        You are applying for <strong>{{ job.title }}</strong> at <strong>{{ job.company.name }}</strong>.
+      </p>
+      <form method="post" action="{{ url_for('auth.apply_to_job', job_id=job.id) }}" class="job-dialog-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {{ application_form.resume_url.label(class_="form-label") }}
+        {{ application_form.resume_url(class_="text-input", id="application-resume-url", required=not student.resume_storage_name, maxlength=2048, aria_describedby="resume-help") }}
+        {% for error in application_form.resume_url.errors %}
+          <p class="field-error" role="alert">{{ error }}</p>
+        {% endfor %}
+        <p class="form-hint" id="resume-help">
+          {% if student.resume_storage_name %}Leave the link blank to attach your private profile PDF.{% else %}Use a shareable http or https link that recruiters can open, or upload a PDF to your profile first.{% endif %}
+        </p>
+        <div class="job-dialog-actions">
+          <button class="button button--outline" type="button" data-close-dialog>Cancel</button>
+          <button class="button button--primary" type="submit">
+            <span class="material-symbols-outlined" aria-hidden="true">send</span>
+            Submit application
+          </button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+{% endif %}
+
+{% if not has_reported %}
+  <dialog class="job-action-dialog" id="report-dialog" aria-labelledby="report-dialog-title">
+    <div class="job-dialog-panel">
+      <div class="job-dialog-heading">
+        <h2 id="report-dialog-title">Report this job</h2>
+        <button class="icon-button" type="button" data-close-dialog aria-label="Close report dialog">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <p class="job-dialog-intro">Tell us why this listing should be reviewed.</p>
+      <form method="post" action="{{ url_for('auth.report_job', job_id=job.id) }}" class="job-dialog-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {{ report_form.reason.label(class_="form-label") }}
+        {{ report_form.reason(class_="text-input", id="report-reason", required=true) }}
+        {% for error in report_form.reason.errors %}
+          <p class="field-error" role="alert">{{ error }}</p>
+        {% endfor %}
+        {{ report_form.details.label(class_="form-label") }}
+        {{ report_form.details(class_="text-input job-report-details", id="report-details", maxlength=2000) }}
+        {% for error in report_form.details.errors %}
+          <p class="field-error" role="alert">{{ error }}</p>
+        {% endfor %}
+        <div class="job-dialog-actions">
+          <button class="button button--outline" type="button" data-close-dialog>Cancel</button>
+          <button class="button button--primary" type="submit">
+            <span class="material-symbols-outlined" aria-hidden="true">flag</span>
+            Submit report
+          </button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+{% endif %}
+
+<nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+  <a class="mobile-nav-link" href="{{ url_for('auth.student_dashboard') }}">
+    <span class="material-symbols-outlined" aria-hidden="true">home</span><span>Home</span>
+  </a>
+  <a class="mobile-nav-link is-active" href="{{ url_for('auth.job_search') }}" aria-current="page">
+    <span class="material-symbols-outlined" aria-hidden="true">work</span><span>Jobs</span>
+  </a>
+  <a class="mobile-nav-link" href="{{ url_for('auth.my_applications') }}">
+    <span class="material-symbols-outlined" aria-hidden="true">assignment</span><span>Applications</span>
+  </a>
+  <a class="mobile-nav-link" href="{{ url_for('auth.student_dashboard') }}#saved">
+    <span class="material-symbols-outlined" aria-hidden="true">bookmark</span><span>Saved</span>
+  </a>
+  <a class="mobile-nav-link" href="{{ url_for('auth.student_profile') }}">
+    <span class="material-symbols-outlined" aria-hidden="true">person</span><span>Profile</span>
+  </a>
+</nav>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const dialogs = document.querySelectorAll(".job-action-dialog");
+    for (const dialog of dialogs) {
+      for (const button of document.querySelectorAll(`[data-open-dialog="${dialog.id}"]`)) {
+        button.addEventListener("click", () => dialog.showModal());
+      }
+      for (const button of dialog.querySelectorAll("[data-close-dialog]")) {
+        button.addEventListener("click", () => dialog.close());
+      }
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+    }
+
+    const activeDialog = {{ active_dialog|tojson }};
+    const activeDialogElement = activeDialog ? document.getElementById(`${activeDialog}-dialog`) : null;
+    if (activeDialogElement) activeDialogElement.showModal();
+  });
+</script>
+{% endblock %}

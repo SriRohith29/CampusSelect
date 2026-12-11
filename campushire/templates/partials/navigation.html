@@ -1,0 +1,82 @@
+<header class="site-header">
+  {% if request.endpoint in ["auth.login", "auth.register", "auth.index"] %}
+    <div class="auth-header">
+      <a class="brand" href="{{ url_for('index') }}" aria-label="CampusHire home">
+        <span class="brand-mark"><span class="material-symbols-outlined" aria-hidden="true">school</span></span>
+        <span>CampusHire</span>
+      </a>
+      <span class="auth-header-tagline">Student &amp; Fresher Career Portal</span>
+    </div>
+  {% elif request.endpoint in ["auth.student_dashboard", "auth.job_search", "auth.job_detail", "auth.my_applications", "auth.student_profile"] %}
+    <nav class="site-nav student-site-nav" aria-label="Student navigation">
+      <a class="brand" href="{{ url_for('auth.student_dashboard') }}" aria-label="CampusHire home">
+        <span class="brand-mark"><span class="material-symbols-outlined" aria-hidden="true">school</span></span>
+        <span>CampusHire</span>
+      </a>
+      <div class="nav-links student-nav-links">
+        <a class="nav-link" href="{{ url_for('auth.student_dashboard') }}">Home</a>
+        <a class="nav-link{% if request.endpoint in ['auth.job_search', 'auth.job_detail'] %} is-active{% endif %}" href="{{ url_for('auth.job_search') }}"{% if request.endpoint in ["auth.job_search", "auth.job_detail"] %} aria-current="page"{% endif %}>Jobs</a>
+        <a class="nav-link{% if request.endpoint == 'auth.my_applications' %} is-active{% endif %}" href="{{ url_for('auth.my_applications') }}"{% if request.endpoint == "auth.my_applications" %} aria-current="page"{% endif %}>Applications</a>
+        <a class="nav-link" href="{{ url_for('auth.student_dashboard') }}#saved">Saved</a>
+        <a class="nav-link{% if request.endpoint == 'auth.student_profile' %} is-active{% endif %}" href="{{ url_for('auth.student_profile') }}"{% if request.endpoint == "auth.student_profile" %} aria-current="page"{% endif %}>Profile</a>
+      </div>
+      <details class="account-menu">
+        <summary class="account-trigger">
+          <span class="student-avatar" aria-hidden="true">{{ current_user.student.full_name[0]|upper }}</span>
+          <span class="account-name">{{ current_user.student.full_name }}</span>
+        </summary>
+        <form action="{{ url_for('auth.logout') }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="account-menu-action" type="submit">Sign out</button>
+        </form>
+      </details>
+    </nav>
+  {% elif request.endpoint in ["auth.recruiter_dashboard", "auth.recruiter_applicants", "auth.company_profile", "auth.create_job", "auth.edit_job"] %}
+    <nav class="site-nav recruiter-site-nav" aria-label="Recruiter navigation">
+      <a class="brand" href="{{ url_for('auth.recruiter_dashboard') }}" aria-label="CampusHire recruiter dashboard">
+        <span class="brand-mark"><span class="material-symbols-outlined" aria-hidden="true">business_center</span></span>
+        <span>CampusHire</span>
+      </a>
+      <div class="nav-links recruiter-nav-links">
+        <a class="nav-link{% if request.endpoint == 'auth.recruiter_dashboard' %} is-active{% endif %}" href="{{ url_for('auth.recruiter_dashboard') }}"{% if request.endpoint == "auth.recruiter_dashboard" %} aria-current="page"{% endif %}>Dashboard</a>
+        <a class="nav-link{% if request.endpoint == 'auth.recruiter_applicants' %} is-active{% endif %}" href="{{ url_for('auth.recruiter_applicants') }}"{% if request.endpoint == "auth.recruiter_applicants" %} aria-current="page"{% endif %}>Applicants</a>
+        <a class="nav-link{% if request.endpoint == 'auth.company_profile' %} is-active{% endif %}" href="{{ url_for('auth.company_profile') }}"{% if request.endpoint == "auth.company_profile" %} aria-current="page"{% endif %}>Company profile</a>
+      </div>
+      <a class="button button--primary recruiter-nav-action" href="{{ url_for('auth.create_job') }}">
+        <span class="material-symbols-outlined" aria-hidden="true">add</span>
+        Post a job
+      </a>
+      <details class="account-menu">
+        <summary class="account-trigger">
+          <span class="student-avatar recruiter-avatar" aria-hidden="true">{{ current_user.company.name[0]|upper }}</span>
+          <span class="account-name">{{ current_user.company.name }}</span>
+        </summary>
+        <form action="{{ url_for('auth.logout') }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="account-menu-action" type="submit">Sign out</button>
+        </form>
+      </details>
+    </nav>
+  {% else %}
+    <nav class="site-nav" aria-label="Main navigation">
+      <a class="brand" href="{{ url_for('index') }}" aria-label="CampusHire home">
+        <span class="brand-mark" aria-hidden="true">C</span>
+        <span>CampusHire</span>
+      </a>
+      {% if current_user.is_authenticated %}
+        <div class="account-nav">
+          <span class="account-role">{{ current_user.role.value|title }}</span>
+          <form action="{{ url_for('auth.logout') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="button button--outline" type="submit">Sign out</button>
+          </form>
+        </div>
+      {% else %}
+        <div class="account-nav">
+          <a class="nav-link" href="{{ url_for('auth.login') }}">Sign in</a>
+          <a class="button button--primary nav-action" href="{{ url_for('auth.register') }}">Create account</a>
+        </div>
+      {% endif %}
+    </nav>
+  {% endif %}
+</header>

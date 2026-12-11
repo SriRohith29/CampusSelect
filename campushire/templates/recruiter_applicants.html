@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}CampusHire — Applicant Review{% endblock %}
+{% block main_class %}applicant-review-main{% endblock %}
+
+{% block content %}
+<div class="applicant-review-page">
+  <header class="applicant-review-header">
+    <div>
+      <p class="eyebrow">{{ company.name }}</p>
+      <h1>Applicant Review</h1>
+      <p>
+        {% if selected_job %}
+          {{ selected_job.title }} · {{ applicant_count }} total applicant{% if applicant_count != 1 %}s{% endif %}
+        {% else %}
+          All jobs · {{ applicant_count }} total applicant{% if applicant_count != 1 %}s{% endif %}
+        {% endif %}
+      </p>
+    </div>
+    <a class="button button--outline" href="{{ url_for('auth.recruiter_dashboard') }}">
+      <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      Dashboard
+    </a>
+  </header>
+
+  <form class="applicant-filter-card" method="get" action="{{ url_for('auth.recruiter_applicants') }}">
+    <div class="field-group">
+      <label class="field-label" for="applicant-job-filter">Job</label>
+      <select class="text-input" id="applicant-job-filter" name="job_id">
+        <option value="">All jobs</option>
+        {% for job in jobs %}
+          <option value="{{ job.id }}"{% if job.id == selected_job_id %} selected{% endif %}>{{ job.title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field-group">
+      <label class="field-label" for="applicant-status-filter">Filter by status</label>
+      <select class="text-input" id="applicant-status-filter" name="status">
+        <option value="all"{% if status_filter == "all" %} selected{% endif %}>Status: All</option>
+        {% for status in status_order %}
+          <option value="{{ status.value }}"{% if status_filter == status.value %} selected{% endif %}>{{ status_labels[status] }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field-group">
+      <label class="field-label" for="applicant-skill-filter">Filter by skill</label>
+      <select class="text-input" id="applicant-skill-filter" name="skill">
+        <option value="">Skill: All</option>
+        {% for skill in skill_options %}
+          <option value="{{ skill }}"{% if selected_skill|lower == skill|lower %} selected{% endif %}>{{ skill }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="button button--primary" type="submit">
+      <span class="material-symbols-outlined" aria-hidden="true">filter_alt</span>
+      Apply filters
+    </button>
+  </form>
+
+  <section class="applicant-results" aria-label="Applicants">
+    {% if applications %}
+      {% for application in applications %}
+        <article class="applicant-card">
+          <div class="applicant-card-heading">
+            <div class="applicant-identity">
+              <span class="applicant-avatar" aria-hidden="true">{{ application.student.full_name[0]|upper }}</span>
+              <div>
+                <h2>{{ application.student.full_name }}</h2>
+                <p>
+                  {{ application.student.university or "University not listed" }}
+                  <span aria-hidden="true"> · </span>
+                  Applied {{ application.applied_at.strftime("%d %b %Y") }}
+                </p>
+                {% if not selected_job %}
+                  <span class="applicant-job-name">{{ application.job.title }}</span>
+                {% endif %}
+              </div>
+            </div>
+            <span class="status-badge status-badge--{{ application.status.value }}">
+              {{ status_labels[application.status] }}
+            </span>
+          </div>
+
+          <div class="applicant-skills">
+            <strong>Skills</strong>
+            {% if applicant_skills[application.id] %}
+              <ul>
+                {% for skill in applicant_skills[application.id] %}
+                  <li>{{ skill }}</li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <span class="applicant-muted">No skills listed</span>
+            {% endif %}
+          </div>
+
+          <div class="applicant-card-footer">
+            <div class="applicant-resume-actions" aria-label="Resume actions">
+              {% if application.resume_storage_name %}
+                <a class="button button--outline" href="{{ url_for('auth.view_private_resume', storage_name=application.resume_storage_name) }}" target="_blank" rel="noopener noreferrer">
+                  <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+                  View resume
+                </a>
+                <a class="applicant-download-link" href="{{ url_for('auth.download_private_resume', storage_name=application.resume_storage_name) }}">
+                  Download PDF
+                </a>
+              {% elif application.resume_url %}
+                <a class="button button--outline" href="{{ application.resume_url }}" target="_blank" rel="noopener noreferrer">
+                  <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+                  View resume
+                </a>
+              {% else %}
+                <span class="applicant-muted">No resume attached</span>
+              {% endif %}
+            </div>
+
+            <form
+              class="applicant-status-form"
+              method="post"
+              action="{{ url_for('auth.update_application_status', application_id=application.id, job_id=selected_job_id, status=status_filter if status_filter != 'all' else None, skill=selected_skill or None) }}"
+            >
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <label class="field-label" for="applicant-status-{{ application.id }}">Update status</label>
+              <select class="text-input" id="applicant-status-{{ application.id }}" name="status">
+                {% for status in status_order %}
+                  <option value="{{ status.value }}"{% if application.status == status %} selected{% endif %}>{{ status_labels[status] }}</option>
+                {% endfor %}
+              </select>
+              <button class="button button--primary" type="submit">Save status</button>
+            </form>
+          </div>
+        </article>
+      {% endfor %}
+    {% elif applicant_count %}
+      <div class="applications-empty applicant-empty">
+        <span class="material-symbols-outlined" aria-hidden="true">filter_list_off</span>
+        <h2>No applicants match these filters</h2>
+        <p>Try a different status or skill filter.</p>
+        <a class="button button--outline" href="{{ url_for('auth.recruiter_applicants', job_id=selected_job_id) }}">Clear filters</a>
+      </div>
+    {% else %}
+      <div class="applications-empty applicant-empty">
+        <span class="material-symbols-outlined" aria-hidden="true">group</span>
+        <h2>No applicants yet</h2>
+        <p>Applications for your job openings will appear here.</p>
+        <a class="button button--outline" href="{{ url_for('auth.recruiter_dashboard') }}">Back to dashboard</a>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

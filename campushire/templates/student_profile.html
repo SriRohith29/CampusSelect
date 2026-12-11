@@ -1,0 +1,358 @@
+{% extends "base.html" %}
+
+{% block title %}CampusHire — Student Profile{% endblock %}
+{% block main_class %}student-profile-main{% endblock %}
+
+{% block content %}
+<div class="student-profile-page">
+  <header class="profile-page-heading">
+    <div>
+      <p class="eyebrow">Your professional presence</p>
+      <h1>My Profile</h1>
+      <p>Keep your experience and interests up to date for recruiters.</p>
+    </div>
+    <a class="button button--outline" href="{{ url_for('auth.student_dashboard') }}">
+      <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      Back to dashboard
+    </a>
+  </header>
+
+  <section class="profile-identity-card" aria-label="Profile preview">
+    <div class="profile-avatar" aria-hidden="true">{{ student.full_name[0]|upper }}</div>
+    <div class="profile-identity-copy">
+      <p class="eyebrow">Student profile</p>
+      <h2>{{ student.full_name }}</h2>
+      <p>
+        {% if student.major %}{{ student.major }}{% endif %}
+        {% if student.major and student.university %} · {% endif %}
+        {% if student.university %}{{ student.university }}{% endif %}
+        {% if not student.major and not student.university %}Add your education details below{% endif %}
+      </p>
+    </div>
+    {% if student.graduation_year %}
+      <span class="profile-graduation">Class of {{ student.graduation_year }}</span>
+    {% endif %}
+  </section>
+
+  <div class="profile-content-grid">
+    <div class="profile-main-column">
+      <section class="profile-section-card" aria-labelledby="profile-details-title">
+        <div class="profile-section-heading">
+          <div>
+            <p class="eyebrow">About you</p>
+            <h2 id="profile-details-title">Personal details</h2>
+          </div>
+          <span class="material-symbols-outlined" aria-hidden="true">edit_note</span>
+        </div>
+        <form action="{{ url_for('auth.student_profile') }}" method="post" class="profile-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="form_name" value="profile">
+          <div class="profile-form-grid">
+            <div class="field-group">
+              {{ profile_form.full_name.label(class_="field-label") }}
+              {{ profile_form.full_name(class_="text-input", maxlength=160, autocomplete="name") }}
+              {% for error in profile_form.full_name.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="field-group">
+              {{ profile_form.university.label(class_="field-label") }}
+              {{ profile_form.university(class_="text-input", maxlength=200) }}
+              {% for error in profile_form.university.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="field-group">
+              {{ profile_form.major.label(class_="field-label") }}
+              {{ profile_form.major(class_="text-input", maxlength=160) }}
+              {% for error in profile_form.major.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="field-group">
+              {{ profile_form.graduation_year.label(class_="field-label") }}
+              {{ profile_form.graduation_year(class_="text-input", min=1950, max=2100, inputmode="numeric") }}
+              {% for error in profile_form.graduation_year.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="field-group profile-field-full">
+              {{ profile_form.bio.label(class_="field-label") }}
+              {{ profile_form.bio(class_="text-input profile-textarea", rows=4, maxlength=2000, placeholder="Tell recruiters what you are interested in.") }}
+              {% for error in profile_form.bio.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="field-group profile-field-full">
+              {{ profile_form.skills.label(class_="field-label") }}
+              {{ profile_form.skills(class_="text-input profile-textarea", rows=3, maxlength=2000, placeholder="Python, UX research, communication") }}
+              <p class="form-hint">Separate skills with commas. These also help match you with jobs.</p>
+              {% for error in profile_form.skills.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="field-group profile-field-full">
+              {{ profile_form.resume_url.label(class_="field-label") }}
+              {{ profile_form.resume_url(class_="text-input", maxlength=2048, placeholder="https://...", aria_describedby="profile-resume-link-help") }}
+              <p class="form-hint" id="profile-resume-link-help">Optional public resume link. An uploaded PDF stays private and can be used instead when applying.</p>
+              {% for error in profile_form.resume_url.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+            </div>
+          </div>
+          <div class="profile-form-actions">
+            <button class="button button--primary" type="submit">
+              <span class="material-symbols-outlined" aria-hidden="true">save</span>
+              Save profile
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="profile-section-card" aria-labelledby="profile-projects-title">
+        <div class="profile-section-heading">
+          <div>
+            <p class="eyebrow">Show what you have built</p>
+            <h2 id="profile-projects-title">Projects</h2>
+          </div>
+          <span class="material-symbols-outlined" aria-hidden="true">workspaces</span>
+        </div>
+        {% if student.projects %}
+          <div class="profile-record-list">
+            {% for project in student.projects %}
+              <article class="profile-record-card">
+                <form action="{{ url_for('auth.update_profile_project', project_id=project.id) }}" method="post" class="profile-record-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <div class="field-group">
+                    <label class="field-label" for="project-title-{{ project.id }}">Project name</label>
+                    <input class="text-input" id="project-title-{{ project.id }}" name="title" value="{{ project.title }}" maxlength="160" required>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="project-description-{{ project.id }}">Description</label>
+                    <textarea class="text-input profile-textarea" id="project-description-{{ project.id }}" name="description" rows="3" maxlength="2000">{{ project.description or "" }}</textarea>
+                  </div>
+                  <div class="profile-form-grid">
+                    <div class="field-group">
+                      <label class="field-label" for="project-tech-{{ project.id }}">Technologies</label>
+                      <input class="text-input" id="project-tech-{{ project.id }}" name="technologies" value="{{ project.technologies or "" }}" maxlength="250">
+                    </div>
+                    <div class="field-group">
+                      <label class="field-label" for="project-url-{{ project.id }}">Project link</label>
+                      <input class="text-input" id="project-url-{{ project.id }}" name="project_url" type="url" value="{{ project.project_url or "" }}" maxlength="2048">
+                    </div>
+                  </div>
+                  <div class="profile-record-actions">
+                    <button class="button button--outline" type="submit">Save changes</button>
+                  </div>
+                </form>
+                <form action="{{ url_for('auth.delete_profile_project', project_id=project.id) }}" method="post" class="profile-delete-record">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="text-button text-button--danger" type="submit">Remove project</button>
+                </form>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="profile-empty-state">Add a project to show recruiters the work you are proud of.</p>
+        {% endif %}
+        <form action="{{ url_for('auth.add_profile_project') }}" method="post" class="profile-add-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <h3>Add a project</h3>
+          <div class="profile-form-grid">
+            <div class="field-group">
+              {{ project_form.title.label(class_="field-label") }}
+              {{ project_form.title(class_="text-input", maxlength=160) }}
+            </div>
+            <div class="field-group">
+              {{ project_form.technologies.label(class_="field-label") }}
+              {{ project_form.technologies(class_="text-input", maxlength=250) }}
+            </div>
+            <div class="field-group profile-field-full">
+              {{ project_form.description.label(class_="field-label") }}
+              {{ project_form.description(class_="text-input profile-textarea", rows=3, maxlength=2000) }}
+            </div>
+            <div class="field-group profile-field-full">
+              {{ project_form.project_url.label(class_="field-label") }}
+              {{ project_form.project_url(class_="text-input", maxlength=2048) }}
+            </div>
+          </div>
+          <button class="button button--outline" type="submit">Add project</button>
+        </form>
+      </section>
+
+      <section class="profile-section-card" aria-labelledby="profile-links-title">
+        <div class="profile-section-heading">
+          <div>
+            <p class="eyebrow">Around the web</p>
+            <h2 id="profile-links-title">Links</h2>
+          </div>
+          <span class="material-symbols-outlined" aria-hidden="true">link</span>
+        </div>
+        {% if student.links %}
+          <div class="profile-link-list">
+            {% for link in student.links %}
+              <div class="profile-link-row">
+                <form action="{{ url_for('auth.update_profile_link', link_id=link.id) }}" method="post" class="profile-link-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <div class="field-group">
+                    <label class="field-label" for="link-label-{{ link.id }}">Link name</label>
+                    <input class="text-input" id="link-label-{{ link.id }}" name="label" value="{{ link.label }}" maxlength="80" required>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="link-url-{{ link.id }}">URL</label>
+                    <input class="text-input" id="link-url-{{ link.id }}" name="url" type="url" value="{{ link.url }}" maxlength="2048" required>
+                  </div>
+                  <button class="button button--outline" type="submit">Save</button>
+                </form>
+                <form action="{{ url_for('auth.delete_profile_link', link_id=link.id) }}" method="post">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="icon-button profile-link-delete" type="submit" aria-label="Remove {{ link.label }}">
+                    <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                  </button>
+                </form>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="profile-empty-state">Add a portfolio, LinkedIn, GitHub, or other professional link.</p>
+        {% endif %}
+        <form action="{{ url_for('auth.add_profile_link') }}" method="post" class="profile-link-form profile-add-link-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="field-group">
+            {{ link_form.label.label(class_="field-label") }}
+            {{ link_form.label(class_="text-input", maxlength=80) }}
+          </div>
+          <div class="field-group">
+            {{ link_form.url.label(class_="field-label") }}
+            {{ link_form.url(class_="text-input", maxlength=2048) }}
+          </div>
+          <button class="button button--outline" type="submit">Add link</button>
+        </form>
+      </section>
+    </div>
+
+    <aside class="profile-side-column">
+      <section class="profile-section-card resume-card" aria-labelledby="profile-resume-title">
+        <div class="profile-section-heading">
+          <div>
+            <p class="eyebrow">Private document</p>
+            <h2 id="profile-resume-title">Resume (PDF)</h2>
+          </div>
+          <span class="material-symbols-outlined" aria-hidden="true">picture_as_pdf</span>
+        </div>
+        {% if student.resume_storage_name %}
+          <div class="resume-file-card">
+            <span class="material-symbols-outlined" aria-hidden="true">description</span>
+            <div>
+              <strong>{{ student.resume_filename or "Resume.pdf" }}</strong>
+              {% if student.resume_uploaded_at %}
+                <span>Uploaded {{ student.resume_uploaded_at.strftime("%d %b %Y") }}</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="resume-actions">
+            <a class="button button--outline" href="{{ url_for('auth.download_private_resume', storage_name=student.resume_storage_name) }}">
+              <span class="material-symbols-outlined" aria-hidden="true">download</span>
+              Download
+            </a>
+            <form action="{{ url_for('auth.delete_profile_resume') }}" method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="text-button text-button--danger" type="submit">Remove</button>
+            </form>
+          </div>
+        {% else %}
+          <p class="profile-empty-state">Your uploaded resume is private. Recruiters can access it only when you apply to their job.</p>
+        {% endif %}
+        <form action="{{ url_for('auth.upload_profile_resume') }}" method="post" enctype="multipart/form-data" class="resume-upload-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label class="field-label" for="profile-resume-file">{% if student.resume_storage_name %}Replace PDF{% else %}Choose a PDF{% endif %}</label>
+          <input class="text-input resume-file-input" id="profile-resume-file" name="resume" type="file" accept=".pdf,application/pdf" required>
+          <p class="form-hint">PDF only, up to 2 MB. Stored privately outside the public files folder.</p>
+          <button class="button button--primary" type="submit">Upload resume</button>
+        </form>
+      </section>
+
+      <section class="profile-section-card" aria-labelledby="profile-password-title">
+        <div class="profile-section-heading">
+          <div>
+            <p class="eyebrow">Account security</p>
+            <h2 id="profile-password-title">Change password</h2>
+          </div>
+          <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+        </div>
+        <form action="{{ url_for('auth.change_password') }}" method="post" class="profile-stack-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="field-group">
+            {{ password_form.current_password.label(class_="field-label") }}
+            {{ password_form.current_password(class_="text-input", autocomplete="current-password") }}
+          </div>
+          <div class="field-group">
+            {{ password_form.new_password.label(class_="field-label") }}
+            {{ password_form.new_password(class_="text-input", autocomplete="new-password", minlength=8, maxlength=128) }}
+          </div>
+          <div class="field-group">
+            {{ password_form.confirm_password.label(class_="field-label") }}
+            {{ password_form.confirm_password(class_="text-input", autocomplete="new-password", minlength=8, maxlength=128) }}
+          </div>
+          <button class="button button--outline" type="submit">Update password</button>
+        </form>
+      </section>
+
+      <section class="profile-danger-card" aria-labelledby="profile-delete-title">
+        <div>
+          <p class="eyebrow">Permanently remove your data</p>
+          <h2 id="profile-delete-title">Delete account</h2>
+          <p>This permanently deletes your profile, applications, saved jobs, projects, links, and private resumes.</p>
+        </div>
+        <button class="button button--danger" type="button" data-open-delete-dialog>Delete account</button>
+      </section>
+    </aside>
+  </div>
+
+  <dialog class="profile-delete-dialog" id="delete-account-dialog" aria-labelledby="delete-account-dialog-title">
+    <div class="profile-delete-dialog-panel">
+      <div class="profile-section-heading">
+        <div>
+          <p class="eyebrow">This cannot be undone</p>
+          <h2 id="delete-account-dialog-title">Confirm account deletion</h2>
+        </div>
+        <button class="icon-button" type="button" data-close-delete-dialog aria-label="Close dialog">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <p>Enter your current password and type <strong>DELETE</strong> to permanently remove your account.</p>
+      <form action="{{ url_for('auth.delete_account') }}" method="post" class="profile-stack-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field-group">
+          {{ delete_form.current_password.label(class_="field-label") }}
+          {{ delete_form.current_password(class_="text-input", autocomplete="current-password", required=true) }}
+        </div>
+        <div class="field-group">
+          {{ delete_form.confirmation.label(class_="field-label") }}
+          {{ delete_form.confirmation(class_="text-input", required=true, pattern="DELETE", title='Type DELETE exactly to confirm') }}
+        </div>
+        <div class="profile-form-actions">
+          <button class="button button--outline" type="button" data-close-delete-dialog>Cancel</button>
+          <button class="button button--danger" type="submit">Permanently delete</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+</div>
+
+<nav class="mobile-bottom-nav" aria-label="Student navigation">
+  <a class="mobile-nav-link" href="{{ url_for('auth.student_dashboard') }}">
+    <span class="material-symbols-outlined" aria-hidden="true">home</span><span>Home</span>
+  </a>
+  <a class="mobile-nav-link" href="{{ url_for('auth.job_search') }}">
+    <span class="material-symbols-outlined" aria-hidden="true">search</span><span>Jobs</span>
+  </a>
+  <a class="mobile-nav-link" href="{{ url_for('auth.my_applications') }}">
+    <span class="material-symbols-outlined" aria-hidden="true">work_history</span><span>Applications</span>
+  </a>
+  <a class="mobile-nav-link" href="{{ url_for('auth.student_dashboard') }}#saved">
+    <span class="material-symbols-outlined" aria-hidden="true">bookmark</span><span>Saved</span>
+  </a>
+  <a class="mobile-nav-link is-active" href="{{ url_for('auth.student_profile') }}" aria-current="page">
+    <span class="material-symbols-outlined" aria-hidden="true">person</span><span>Profile</span>
+  </a>
+</nav>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const deleteDialog = document.getElementById("delete-account-dialog");
+  document.querySelectorAll("[data-open-delete-dialog]").forEach((button) => {
+    button.addEventListener("click", () => deleteDialog.showModal());
+  });
+  document.querySelectorAll("[data-close-delete-dialog]").forEach((button) => {
+    button.addEventListener("click", () => deleteDialog.close());
+  });
+</script>
+{% endblock %}

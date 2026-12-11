@@ -1,0 +1,339 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusHire — Student Profile</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#F97316',
+        'on-accent': '#333333',
+        'accent-soft': '#FFF7ED',
+        'on-accent-soft': '#9A3412',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'info': '#1D4ED8',
+        'on-info': '#FFFFFF',
+        'info-container': '#DBEAFE',
+        'on-info-container': '#1E3A8A',
+        'light-primary': '#1E3A8A',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DBEAFE',
+        'light-on-primary-container': '#1E3A8A',
+        'light-secondary': '#C2410C',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFEDD5',
+        'light-on-secondary-container': '#7C2D12',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#7F1D1D',
+        'light-background': '#FFFFFF',
+        'light-on-background': '#0F172A',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#0F172A',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8FAFC',
+        'light-surface-container': '#F1F5F9',
+        'light-surface-container-high': '#E2E8F0',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#0F172A',
+        'light-inverse-on-surface': '#F8FAFC',
+        'dark-primary': '#93C5FD',
+        'dark-on-primary': '#0F172A',
+        'dark-primary-container': '#1E3A8A',
+        'dark-on-primary-container': '#DBEAFE',
+        'dark-secondary': '#FDBA74',
+        'dark-on-secondary': '#431407',
+        'dark-secondary-container': '#7C2D12',
+        'dark-on-secondary-container': '#FFEDD5',
+        'dark-error': '#FCA5A5',
+        'dark-on-error': '#450A0A',
+        'dark-error-container': '#7F1D1D',
+        'dark-on-error-container': '#FEE2E2',
+        'dark-background': '#0B1120',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#0F172A',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-container-lowest': '#090E1A',
+        'dark-surface-container-low': '#1E293B',
+        'dark-surface-container': '#334155',
+        'dark-surface-container-high': '#475569',
+        'dark-on-surface-variant': '#CBD5E1',
+        'dark-outline': '#94A3B8',
+        'dark-outline-variant': '#334155',
+        'dark-inverse-surface': '#F1F5F9',
+        'dark-inverse-on-surface': '#0F172A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;family=Lato:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface-container-low text-light-on-background font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <!-- Desktop Top Navigation Bar -->
+  <header class="sticky top-0 z-30 border-b border-light-outline-variant bg-light-surface">
+    <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
+      <a href="../student-home/StudentHome.html" class="flex items-center gap-gutter-sm shrink-0">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-primary text-light-on-primary">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">school</span>
+        </span>
+        <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-primary">CampusHire</span>
+      </a>
+
+      <nav aria-label="Student primary navigation" class="hidden md:flex items-center gap-gutter-xs">
+        <a href="../student-home/StudentHome.html" class="inline-flex items-center gap-gutter-xs rounded px-gutter-md py-gutter-sm text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">home</span>
+          <span data-design-text-token="label-lg">Home</span>
+        </a>
+        <a href="../job-search/JobSearch.html" class="inline-flex items-center gap-gutter-xs rounded px-gutter-md py-gutter-sm text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">work</span>
+          <span data-design-text-token="label-lg">Jobs</span>
+        </a>
+        <a href="../application-tracking/ApplicationTracking.html" class="inline-flex items-center gap-gutter-xs rounded px-gutter-md py-gutter-sm text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">assignment</span>
+          <span data-design-text-token="label-lg">Applications</span>
+        </a>
+        <a href="../job-search/JobSearch.html?saved=1" class="inline-flex items-center gap-gutter-xs rounded px-gutter-md py-gutter-sm text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">bookmark</span>
+          <span data-design-text-token="label-lg">Saved</span>
+        </a>
+        <a href="../student-profile/StudentProfile.html" aria-current="page" class="inline-flex items-center gap-gutter-xs rounded px-gutter-md py-gutter-sm bg-light-primary-container text-light-on-primary-container font-label text-label-lg">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
+          <span data-design-text-token="label-lg">Profile</span>
+        </a>
+      </nav>
+
+      <a href="../student-profile/StudentProfile.html" class="flex items-center gap-gutter-sm shrink-0">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDV64dsE_S1sR5c5T5pD-vQkLrfZt7Lsoqh_xXpHoXodl-vpXDUz3xrBSb-LQk-diGyl0Zy8-38BGbK5YUHRRFt6zviJ-E3BLeQrO78AyIgW3rbxv7Yzdy2vfF0ClywOHckFW2C6wN1O3oz4OcOrBeh2PBU0D-wiDYWUgonWUjy8GGv8tgS7tRWD4TP8-Rpet4Yq_1sgTZ8HP5ImYKN5YVf-ipbGfEp78ZO4ER9hq8MRMIDdBOeia1PLQ" alt="Ananya Sharma" class="w-9 h-9 rounded-full object-cover border border-light-outline-variant">
+        <span data-design-text-token="label-md" class="hidden sm:inline font-label text-label-md text-light-on-surface">Ananya Sharma</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-5xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-lg pb-24 md:pb-gutter-xl flex flex-col gap-gutter-lg">
+    <!-- Identity Header -->
+    <section class="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg md:p-gutter-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-lg">
+      <div class="flex items-center gap-gutter-md">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDV64dsE_S1sR5c5T5pD-vQkLrfZt7Lsoqh_xXpHoXodl-vpXDUz3xrBSb-LQk-diGyl0Zy8-38BGbK5YUHRRFt6zviJ-E3BLeQrO78AyIgW3rbxv7Yzdy2vfF0ClywOHckFW2C6wN1O3oz4OcOrBeh2PBU0D-wiDYWUgonWUjy8GGv8tgS7tRWD4TP8-Rpet4Yq_1sgTZ8HP5ImYKN5YVf-ipbGfEp78ZO4ER9hq8MRMIDdBOeia1PLQ" alt="Ananya Sharma" class="w-20 h-20 rounded-full object-cover border-2 border-light-primary shrink-0">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Ananya Sharma</h1>
+          <p data-design-text-token="body-md" class="text-body-md text-light-on-surface-variant">Indian Institute of Technology Delhi</p>
+          <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant tabular-nums">B.Tech Computer Science &amp; Engineering • Class of 2027</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-gutter-sm">
+        <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-xs font-label text-label-md text-light-on-surface hover:border-light-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">code</span>
+          <span>GitHub</span>
+        </a>
+        <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-xs font-label text-label-md text-light-on-surface hover:border-light-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">work</span>
+          <span>LinkedIn</span>
+        </a>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-lg items-start">
+      <div class="md:col-span-7 flex flex-col gap-gutter-lg">
+        <!-- Skills -->
+        <section class="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Skills</h2>
+          <div class="flex flex-wrap gap-gutter-xs">
+            <span class="rounded-full bg-light-primary-container text-light-on-primary-container px-gutter-md py-gutter-xs font-label text-label-md">React</span>
+            <span class="rounded-full bg-light-primary-container text-light-on-primary-container px-gutter-md py-gutter-xs font-label text-label-md">TypeScript</span>
+            <span class="rounded-full bg-light-primary-container text-light-on-primary-container px-gutter-md py-gutter-xs font-label text-label-md">Python</span>
+            <span class="rounded-full bg-light-surface-container text-light-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-md">Node.js</span>
+            <span class="rounded-full bg-light-surface-container text-light-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-md">PostgreSQL</span>
+            <span class="rounded-full bg-light-surface-container text-light-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-md">Tailwind CSS</span>
+          </div>
+        </section>
+
+        <!-- Projects -->
+        <section class="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Projects</h2>
+          <article class="rounded-lg border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <h3 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">CampusBus Live Tracker</h3>
+              <span data-design-text-token="body-sm" class="text-body-sm text-light-primary font-bold">React + WebSockets</span>
+            </div>
+            <p data-design-text-token="body-md" class="text-body-md text-light-on-surface-variant">Real-time shuttle arrival dashboard used by 1,200+ hostel students daily.</p>
+          </article>
+          <article class="rounded-lg border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <h3 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">PeerNote Markdown Wiki</h3>
+              <span data-design-text-token="body-sm" class="text-body-sm text-light-primary font-bold">Next.js + Postgres</span>
+            </div>
+            <p data-design-text-token="body-md" class="text-body-md text-light-on-surface-variant">Collaborative course notes repository with full-text search and tag filtering.</p>
+          </article>
+        </section>
+
+        <!-- Certificates -->
+        <section class="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Certificates</h2>
+          <ul class="flex flex-col gap-gutter-sm">
+            <li class="flex items-center justify-between border-b border-light-outline-variant pb-gutter-sm">
+              <div>
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">AWS Certified Cloud Practitioner</p>
+                <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Amazon Web Services</p>
+              </div>
+              <span data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant tabular-nums">2026</span>
+            </li>
+            <li class="flex items-center justify-between">
+              <div>
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Meta Front-End Developer</p>
+                <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Coursera</p>
+              </div>
+              <span data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant tabular-nums">2025</span>
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="md:col-span-5 flex flex-col gap-gutter-lg">
+        <!-- PDF Resume Upload -->
+        <section class="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Resume (PDF)</h2>
+          <div class="rounded-lg border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-light-error text-title-lg" aria-hidden="true">picture_as_pdf</span>
+              <div>
+                <p id="resume-filename" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Ananya_Sharma_Resume_2026.pdf</p>
+                <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Updated 01 Dec 2026</p>
+              </div>
+            </div>
+          </div>
+          <label class="inline-flex items-center justify-center gap-gutter-xs rounded border border-light-primary bg-light-surface-container-lowest text-light-primary px-gutter-md py-gutter-sm font-label text-label-lg cursor-pointer hover:bg-light-primary-container">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">upload_file</span>
+            <span data-design-text-token="label-lg">Upload new PDF</span>
+            <input type="file" accept=".pdf" class="hidden" onchange="if(this.files[0]) document.getElementById(&#39;resume-filename&#39;).textContent = this.files[0].name">
+          </label>
+        </section>
+
+        <!-- Settings & Account Actions -->
+        <section class="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Settings</h2>
+          <label class="flex items-center justify-between gap-gutter-md cursor-pointer">
+            <span data-design-text-token="body-md" class="text-body-md text-light-on-surface">Email alerts for new internships</span>
+            <input type="checkbox" checked class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+          </label>
+          <label class="flex items-center justify-between gap-gutter-md cursor-pointer">
+            <span data-design-text-token="body-md" class="text-body-md text-light-on-surface">Allow verified recruiters to view profile</span>
+            <input type="checkbox" checked class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+          </label>
+
+          <div class="pt-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-sm">
+            <a href="../login-register/LoginRegister.html" class="w-full inline-flex items-center justify-center gap-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface px-gutter-md py-gutter-sm font-label text-label-lg hover:bg-light-surface-container-low">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+              <span data-design-text-token="label-lg">Logout</span>
+            </a>
+            <button type="button" onclick="alert(&#39;Account deletion requires email confirmation.&#39;)" class="w-full inline-flex items-center justify-center gap-gutter-xs rounded bg-light-error-container text-light-on-error-container px-gutter-md py-gutter-sm font-label text-label-lg hover:opacity-90">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
+              <span data-design-text-token="label-lg">Delete account</span>
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Mobile Bottom Tab Bar -->
+  <nav aria-label="Mobile navigation" class="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-light-outline-variant bg-light-surface">
+    <div class="grid grid-cols-5 h-16">
+      <a href="../student-home/StudentHome.html" class="flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+      </a>
+      <a href="../job-search/JobSearch.html" class="flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">work</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Jobs</span>
+      </a>
+      <a href="../application-tracking/ApplicationTracking.html" class="flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">assignment</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Applications</span>
+      </a>
+      <a href="../job-search/JobSearch.html?saved=1" class="flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">bookmark</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Saved</span>
+      </a>
+      <a href="../student-profile/StudentProfile.html" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs text-light-primary">
+        <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">person</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span>
+      </a>
+    </div>
+  </nav>
+
+
+</body></html>

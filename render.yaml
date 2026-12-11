@@ -2,11 +2,10 @@ services:
   - type: web
     name: campushire
     runtime: python
-    plan: starter
-    region: oregon
+    plan: free
+    region: singapore
     buildCommand: pip install -r requirements.txt
-    preDeployCommand: flask --app app init-db
-    startCommand: gunicorn --workers 2 --threads 4 --timeout 120 --bind 0.0.0.0:$PORT app:app
+    startCommand: flask --app app init-db && gunicorn --workers 1 --threads 4 --timeout 120 --bind 0.0.0.0:$PORT app:app
     healthCheckPath: /healthz
     envVars:
       - key: SECRET_KEY
@@ -20,23 +19,11 @@ services:
           name: campushire-db
           property: connectionString
       - key: RESUME_STORAGE_BACKEND
-        value: s3
-      - key: RESUME_S3_BUCKET
-        sync: false
-      - key: RESUME_S3_REGION
-        sync: false
-      - key: RESUME_S3_ENDPOINT_URL
-        sync: false
-      - key: RESUME_S3_PREFIX
-        value: campushire/private-resumes
-      - key: AWS_ACCESS_KEY_ID
-        sync: false
-      - key: AWS_SECRET_ACCESS_KEY
-        sync: false
+        value: local
 
 databases:
   - name: campushire-db
     databaseName: campushire
     user: campushire
-    plan: basic-256mb
-    region: oregon
+    plan: free
+    region: singapore

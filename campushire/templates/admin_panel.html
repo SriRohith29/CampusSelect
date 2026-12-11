@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}CampusHire — Admin Panel{% endblock %}
+{% block main_class %}admin-shell{% endblock %}
+
+{% block content %}
+<aside class="admin-sidebar">
+  <a class="admin-brand" href="{{ url_for('auth.admin_dashboard') }}">
+    <span class="material-symbols-outlined" aria-hidden="true">admin_panel_settings</span>
+    <span>
+      <strong>CampusHire</strong>
+      <small>Admin Console</small>
+    </span>
+  </a>
+  <nav class="admin-sidebar-nav" aria-label="Admin navigation">
+    <a class="is-active" href="#approvals"><span class="material-symbols-outlined" aria-hidden="true">verified_user</span>Company Approvals</a>
+    <a href="#reported"><span class="material-symbols-outlined" aria-hidden="true">flag</span>Reported Listings</a>
+    <a href="#users"><span class="material-symbols-outlined" aria-hidden="true">block</span>User Moderation</a>
+  </nav>
+  <form class="admin-sidebar-signout" action="{{ url_for('auth.logout') }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="admin-button admin-button--outline" type="submit">
+      <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+      Sign out
+    </button>
+  </form>
+</aside>
+
+<div class="admin-content">
+  <header class="admin-mobile-header">
+    <a class="admin-mobile-brand" href="{{ url_for('auth.admin_dashboard') }}">CampusHire Admin</a>
+    <form action="{{ url_for('auth.logout') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="admin-button admin-button--outline" type="submit">Sign out</button>
+    </form>
+  </header>
+  <nav class="admin-mobile-nav" aria-label="Admin sections">
+    <a href="#approvals">Approvals</a>
+    <a href="#reported">Reports</a>
+    <a href="#users">Users</a>
+  </nav>
+
+  <div class="admin-page">
+    <header class="admin-page-heading">
+      <p class="eyebrow">CampusHire administration</p>
+      <h1>Admin Panel</h1>
+      <p>Verify employers, review reported listings, and manage account access.</p>
+    </header>
+
+    <section class="admin-summary-grid" aria-label="Platform summary">
+      <article class="admin-summary-card">
+        <p>Pending approvals</p>
+        <strong>{{ pending_approval_count }}</strong>
+        <span class="material-symbols-outlined" aria-hidden="true">pending_actions</span>
+      </article>
+      <article class="admin-summary-card admin-summary-card--reports">
+        <p>Reported listings</p>
+        <strong>{{ reported_listing_count }}</strong>
+        <span class="material-symbols-outlined" aria-hidden="true">flag</span>
+      </article>
+      <article class="admin-summary-card">
+        <p>Verified companies</p>
+        <strong>{{ verified_company_count }}</strong>
+        <span class="material-symbols-outlined" aria-hidden="true">verified</span>
+      </article>
+      <article class="admin-summary-card">
+        <p>Active students</p>
+        <strong>{{ active_student_count }}</strong>
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+      </article>
+    </section>
+
+    <section class="admin-section-card" id="approvals" aria-labelledby="admin-approvals-heading">
+      <div class="admin-section-heading">
+        <div>
+          <p class="eyebrow">Employer verification</p>
+          <h2 id="admin-approvals-heading">Pending company approvals</h2>
+        </div>
+        <span class="admin-section-count">{{ pending_approval_count }}</span>
+      </div>
+      {% if pending_companies %}
+        <div class="admin-record-list">
+          {% for company in pending_companies %}
+            <article class="admin-record-card">
+              <div class="admin-record-copy">
+                <h3>{{ company.name }}</h3>
+                <p>
+                  {% if company.website %}
+                    {{ company.website }}
+                  {% else %}
+                    {{ company.user.email }}
+                  {% endif %}
+                  <span aria-hidden="true"> · </span>
+                  Submitted {{ company.user.created_at.strftime("%d %b %Y") }}
+                </p>
+              </div>
+              <form class="admin-action-row" method="post" action="{{ url_for('auth.review_company', company_id=company.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="admin-button admin-button--success" name="decision" value="approve" type="submit">Approve</button>
+                <button class="admin-button admin-button--danger-soft" name="decision" value="reject" type="submit">Reject</button>
+              </form>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="admin-empty-state">
+          <span class="material-symbols-outlined" aria-hidden="true">task_alt</span>
+          <h3>No pending company approvals</h3>
+          <p>New recruiter registrations will appear here for review.</p>
+        </div>
+      {% endif %}
+    </section>
+
+    <div class="admin-moderation-grid">
+      <section class="admin-section-card" id="reported" aria-labelledby="admin-reports-heading">
+        <div class="admin-section-heading">
+          <div>
+            <p class="eyebrow">Safety queue</p>
+            <h2 id="admin-reports-heading">Reported job listings</h2>
+          </div>
+          <span class="admin-section-count">{{ reported_listing_count }}</span>
+        </div>
+        {% if reported_jobs %}
+          <div class="admin-record-list">
+            {% for item in reported_jobs %}
+              <article class="admin-record-card admin-report-card">
+                <div class="admin-report-heading">
+                  <div class="admin-record-copy">
+                    <h3>{{ item.job.title }}</h3>
+                    <p>{{ item.job.company.name }}</p>
+                  </div>
+                  <span class="admin-report-count">{{ item.reports|length }} report{% if item.reports|length != 1 %}s{% endif %}</span>
+                </div>
+                <ul class="admin-report-reasons">
+                  {% for report in item.reports %}
+                    <li>
+                      <strong>{{ report.reason|replace("_", " ")|title }}</strong>
+                      {% if report.details %}<span>{{ report.details }}</span>{% endif %}
+                    </li>
+                  {% endfor %}
+                </ul>
+                <form class="admin-action-row" method="post" action="{{ url_for('auth.moderate_reported_job', job_id=item.job.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="admin-button admin-button--danger" name="action" value="remove" type="submit">Remove listing</button>
+                  <button class="admin-button admin-button--outline" name="action" value="dismiss" type="submit">Dismiss</button>
+                </form>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="admin-empty-state">
+            <span class="material-symbols-outlined" aria-hidden="true">flag</span>
+            <h3>No reported listings</h3>
+            <p>New job reports will appear here for review.</p>
+          </div>
+        {% endif %}
+      </section>
+
+      <section class="admin-section-card" id="users" aria-labelledby="admin-users-heading">
+        <div class="admin-section-heading">
+          <div>
+            <p class="eyebrow">Account access</p>
+            <h2 id="admin-users-heading">User blocking</h2>
+          </div>
+        </div>
+        <form class="admin-user-search" method="get" action="{{ url_for('auth.admin_dashboard') }}#users">
+          <label class="sr-only" for="admin-user-search">Search users by email</label>
+          <input
+            class="text-input"
+            id="admin-user-search"
+            name="user_search"
+            type="search"
+            value="{{ user_search }}"
+            placeholder="Search users by email"
+            maxlength="255"
+          >
+          <button class="admin-button admin-button--primary" type="submit">Search</button>
+          {% if user_search %}<a class="admin-clear-search" href="{{ url_for('auth.admin_dashboard', _anchor='users') }}">Clear</a>{% endif %}
+        </form>
+        {% if users %}
+          <div class="admin-record-list">
+            {% for user in users %}
+              <article class="admin-user-card">
+                <div class="admin-record-copy">
+                  <h3>{{ user.email }}</h3>
+                  <p>{{ user.role.value|title }} <span aria-hidden="true"> · </span> {{ "Active" if user.is_active else "Blocked" }}</p>
+                </div>
+                <form method="post" action="{{ url_for('auth.moderate_user', user_id=user.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  {% if user.is_active %}
+                    <button class="admin-button admin-button--danger" name="action" value="block" type="submit">Block</button>
+                  {% else %}
+                    <button class="admin-button admin-button--outline" name="action" value="unblock" type="submit">Unblock</button>
+                  {% endif %}
+                </form>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="admin-empty-state admin-empty-state--compact">
+            <h3>{% if user_search %}No users found{% else %}No student or recruiter accounts yet{% endif %}</h3>
+            <p>{% if user_search %}Try another email address.{% else %}Registered accounts will appear here.{% endif %}</p>
+          </div>
+        {% endif %}
+        <p class="admin-list-note">Showing up to 30 accounts. Search by email to find another account.</p>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

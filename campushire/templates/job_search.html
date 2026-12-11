@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+
+{% block title %}CampusHire — Job Search{% endblock %}
+
+{% block main_class %}job-search-main{% endblock %}
+
+{% block content %}
+<div class="job-search-page">
+  <header class="job-search-header">
+    <div>
+      <p class="eyebrow">Find your next step</p>
+      <h1>Explore open opportunities</h1>
+      <p class="job-search-intro">Browse verified employers and roles that are still accepting applications.</p>
+    </div>
+  </header>
+
+  <form class="job-search-form" method="get" action="{{ url_for('auth.job_search') }}" role="search">
+    <div class="job-search-input-row">
+      <label class="sr-only" for="jobs-keyword">Search by role, company, or skill</label>
+      <span class="material-symbols-outlined" aria-hidden="true">search</span>
+      <input
+        class="text-input"
+        id="jobs-keyword"
+        type="search"
+        name="q"
+        maxlength="120"
+        value="{{ search_query }}"
+        placeholder="Search by role, company, or skill..."
+      >
+      <button class="button button--primary" type="submit">Search</button>
+    </div>
+
+    <div class="job-search-toolbar">
+      <details class="filter-panel"{% if filters_applied %} open{% endif %}>
+        <summary class="button button--outline filter-trigger">
+          <span class="material-symbols-outlined" aria-hidden="true">tune</span>
+          Filters
+          {% if filters_applied %}
+            <span class="filter-count">{{ selected_job_types|length + selected_work_modes|length }}</span>
+          {% endif %}
+        </summary>
+        <button class="filter-backdrop" type="button" aria-label="Close filters" data-close-filters></button>
+        <div class="filter-drawer">
+          <div class="filter-drawer-heading">
+            <h2>Filters</h2>
+            <button class="filter-drawer-close" type="button" aria-label="Close filters" data-close-filters>
+              <span class="material-symbols-outlined" aria-hidden="true">close</span>
+            </button>
+          </div>
+          <input type="hidden" name="filters_applied" value="1">
+          <div class="filter-groups">
+            <fieldset class="filter-group">
+              <legend>Job type</legend>
+              {% for value, label in job_types.items() %}
+                <label class="filter-option">
+                  <input type="checkbox" name="job_type" value="{{ value }}"{% if value in selected_job_types %} checked{% endif %}>
+                  <span>{{ label }}</span>
+                </label>
+              {% endfor %}
+            </fieldset>
+            <fieldset class="filter-group">
+              <legend>Work mode</legend>
+              {% for value, label in work_modes.items() %}
+                <label class="filter-option">
+                  <input type="checkbox" name="work_mode" value="{{ value }}"{% if value in selected_work_modes %} checked{% endif %}>
+                  <span>{{ label }}</span>
+                </label>
+              {% endfor %}
+            </fieldset>
+          </div>
+          <div class="filter-drawer-actions">
+            <a class="text-action" href="{{ url_for('auth.job_search', q=search_query or None) }}">Clear filters</a>
+            <button class="button button--primary" type="submit">Apply filters</button>
+          </div>
+        </div>
+      </details>
+
+      <label class="sort-control">
+        <span>Sort by</span>
+        <select class="sort-select" name="sort">
+          <option value="newest"{% if sort_option == "newest" %} selected{% endif %}>Newest</option>
+          <option value="pay"{% if sort_option == "pay" %} selected{% endif %}>Highest pay</option>
+          <option value="closing"{% if sort_option == "closing" %} selected{% endif %}>Closing soon</option>
+        </select>
+      </label>
+    </div>
+  </form>
+
+  <section class="job-results" aria-labelledby="job-results-title">
+    <div class="job-results-heading">
+      <p id="job-results-title">
+        {% if total_results %}
+          Showing {{ showing_start }}–{{ showing_end }} of {{ total_results }} open job{% if total_results != 1 %}s{% endif %}
+        {% else %}
+          Showing 0 open jobs
+        {% endif %}
+      </p>
+      {% if search_query %}
+        <span class="search-term">Search: “{{ search_query }}”</span>
+      {% endif %}
+    </div>
+
+    {% if jobs %}
+      <div class="search-job-list">
+        {% for job in jobs %}
+          <article class="search-job-card" data-job-id="{{ job.id }}">
+            <div class="search-job-card-main">
+              <div class="company-mark" aria-hidden="true">{{ job.company.name[0]|upper }}</div>
+              <div class="search-job-content">
+                <div class="search-job-title-row">
+                  <div>
+                    <h2><a class="job-detail-link" href="{{ url_for('auth.job_detail', job_id=job.id) }}">{{ job.title }}</a></h2>
+                    <p class="search-job-company">
+                      {{ job.company.name }} <span aria-hidden="true">·</span> {{ job.location or job.company.location or "Location not listed" }}
+                    </p>
+                  </div>
+                  <span class="verified-badge">
+                    <span class="material-symbols-outlined" aria-hidden="true">verified</span>
+                    Verified
+                  </span>
+                </div>
+                <div class="search-job-tags">
+                  <span class="job-tag job-tag--type">{{ job_types[job.job_type.value] }}</span>
+                  <span class="job-tag">{{ work_modes[job.work_mode.value] }}</span>
+                  {% for skill in (job.skills or "").split(",")[:4] %}
+                    {% if skill.strip() %}
+                      <span class="job-tag">{{ skill.strip() }}</span>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+                {% if job.description %}
+                  <p class="search-job-description">{{ job.description|striptags|truncate(180) }}</p>
+                {% endif %}
+                <div class="search-job-footer">
+                  <strong class="search-job-pay">{{ job.compensation or "Compensation not specified" }}</strong>
+                  {% if job.deadline %}
+                    <time datetime="{{ job.deadline.isoformat() }}">Deadline: {{ job.deadline.strftime("%d %b %Y") }}</time>
+                  {% else %}
+                    <span>No deadline listed</span>
+                  {% endif %}
+                </div>
+              </div>
+              <form class="save-job-form" method="post" action="{{ url_for('auth.toggle_saved_job', job_id=job.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="q" value="{{ search_query }}">
+                <input type="hidden" name="sort" value="{{ sort_option }}">
+                <input type="hidden" name="page" value="{{ page }}">
+                {% if filters_applied %}
+                  <input type="hidden" name="filters_applied" value="1">
+                  {% for value in selected_job_types %}<input type="hidden" name="job_type" value="{{ value }}">{% endfor %}
+                  {% for value in selected_work_modes %}<input type="hidden" name="work_mode" value="{{ value }}">{% endfor %}
+                {% endif %}
+                <button
+                  class="save-job-button{% if job.id in saved_job_ids %} is-saved{% endif %}"
+                  type="submit"
+                  aria-label="{% if job.id in saved_job_ids %}Remove {{ job.title }} from saved jobs{% else %}Save {{ job.title }}{% endif %}"
+                  title="{% if job.id in saved_job_ids %}Remove saved job{% else %}Save job{% endif %}"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">{% if job.id in saved_job_ids %}bookmark{% else %}bookmark_border{% endif %}</span>
+                </button>
+              </form>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+
+      {% if total_pages > 1 %}
+        <nav class="job-pagination" aria-label="Job results pagination">
+          {% if page > 1 %}
+            <a class="pagination-link" href="{{ url_for('auth.job_search', page=page - 1, q=search_query or None, job_type=selected_job_types, work_mode=selected_work_modes, filters_applied='1' if filters_applied else None, sort=sort_option) }}">
+              <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+              Previous
+            </a>
+          {% else %}
+            <span class="pagination-link is-disabled" aria-disabled="true">
+              <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+              Previous
+            </span>
+          {% endif %}
+
+          <div class="pagination-pages">
+            {% for page_number in page_numbers %}
+              <a
+                class="pagination-page{% if page_number == page %} is-current{% endif %}"
+                href="{{ url_for('auth.job_search', page=page_number, q=search_query or None, job_type=selected_job_types, work_mode=selected_work_modes, filters_applied='1' if filters_applied else None, sort=sort_option) }}"
+                {% if page_number == page %}aria-current="page"{% endif %}
+              >{{ page_number }}</a>
+            {% endfor %}
+          </div>
+
+          {% if page < total_pages %}
+            <a class="pagination-link" href="{{ url_for('auth.job_search', page=page + 1, q=search_query or None, job_type=selected_job_types, work_mode=selected_work_modes, filters_applied='1' if filters_applied else None, sort=sort_option) }}">
+              Next
+              <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+            </a>
+          {% else %}
+            <span class="pagination-link is-disabled" aria-disabled="true">
+              Next
+              <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+            </span>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="job-search-empty">
+        <span class="material-symbols-outlined" aria-hidden="true">search_off</span>
+        <h2>{% if search_query or filters_applied %}No matching jobs found{% else %}No open jobs right now{% endif %}</h2>
+        <p>
+          {% if search_query or filters_applied %}
+            Try changing your keywords or clearing some filters.
+          {% else %}
+            Approved employers have not posted any open roles yet. Check back soon.
+          {% endif %}
+        </p>
+        {% if search_query or filters_applied %}
+          <a class="button button--outline" href="{{ url_for('auth.job_search') }}">Clear search and filters</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+</div>
+
+<nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+  <a class="mobile-nav-link" href="{{ url_for('auth.student_dashboard') }}">
+    <span class="material-symbols-outlined" aria-hidden="true">home</span><span>Home</span>
+  </a>
+  <a class="mobile-nav-link is-active" href="{{ url_for('auth.job_search') }}" aria-current="page">
+    <span class="material-symbols-outlined" aria-hidden="true">work</span><span>Jobs</span>
+  </a>
+  <a class="mobile-nav-link" href="{{ url_for('auth.my_applications') }}">
+    <span class="material-symbols-outlined" aria-hidden="true">assignment</span><span>Applications</span>
+  </a>
+  <a class="mobile-nav-link" href="{{ url_for('auth.student_dashboard') }}#saved">
+    <span class="material-symbols-outlined" aria-hidden="true">bookmark</span><span>Saved</span>
+  </a>
+  <a class="mobile-nav-link" href="{{ url_for('auth.student_profile') }}">
+    <span class="material-symbols-outlined" aria-hidden="true">person</span><span>Profile</span>
+  </a>
+</nav>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const filterPanel = document.querySelector(".filter-panel");
+  document.querySelectorAll("[data-close-filters]").forEach((button) => {
+    button.addEventListener("click", () => {
+      filterPanel.open = false;
+    });
+  });
+</script>
+{% endblock %}

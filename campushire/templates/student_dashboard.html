@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% macro job_card(job, matched_skills=None, match_percentage=None) %}
+<article class="job-card" data-job-id="{{ job.id }}">
+  <div class="job-card-top">
+    <span class="company-mark" aria-hidden="true">{{ job.company.name[0]|upper }}</span>
+    <div class="job-card-heading">
+      <h3><a class="job-detail-link" href="{{ url_for('auth.job_detail', job_id=job.id) }}">{{ job.title }}</a></h3>
+      <p>{{ job.company.name }}{% if job.location %} <span aria-hidden="true">·</span> {{ job.location }}{% endif %}</p>
+    </div>
+    {% if match_percentage is not none %}
+      <span class="match-badge">{{ match_percentage }}% match</span>
+    {% endif %}
+  </div>
+  <div class="job-card-tags">
+    <span class="job-tag">{{ job.job_type.value|replace("-", " ")|title }}</span>
+    {% if matched_skills %}
+      {% for skill in matched_skills[:3] %}
+        <span class="job-tag job-tag--skill">{{ skill }}</span>
+      {% endfor %}
+    {% endif %}
+  </div>
+  {% if job.description %}
+    <p class="job-description">{{ job.description|striptags|truncate(140) }}</p>
+  {% endif %}
+  <div class="job-card-footer">
+    <span class="job-compensation">{{ job.compensation or "Compensation not specified" }}</span>
+    {% if job.deadline %}
+      <time datetime="{{ job.deadline.isoformat() }}">Apply by {{ job.deadline.strftime("%d %b") }}</time>
+    {% else %}
+      <span>No deadline listed</span>
+    {% endif %}
+  </div>
+</article>
+{% endmacro %}
+
+{% block title %}CampusHire — Student Home{% endblock %}
+
+{% block main_class %}student-main{% endblock %}
+
+{% block content %}
+<div class="student-dashboard">
+  <section class="student-hero" id="dashboard" aria-labelledby="student-greeting">
+    <div class="student-hero-main">
+      <div class="student-welcome">
+        <p class="eyebrow">Your campus career hub</p>
+        <h1 id="student-greeting">{{ greeting }}, {{ student.full_name.split()[0] }}</h1>
+        <p class="student-subtitle">
+          {% if student.major %}{{ student.major }}{% endif %}
+          {% if student.graduation_year %}{% if student.major %}<span aria-hidden="true"> · </span>{% endif %}Class of {{ student.graduation_year }}{% endif %}
+          {% if not student.major and not student.graduation_year %}Discover internships and early-career roles matched to your skills.{% endif %}
+        </p>
+      </div>
+      <form class="job-search" method="get" action="{{ url_for('auth.job_search') }}" role="search">
+        <label class="sr-only" for="job-search-query">Search role, company, location, or skill</label>
+        <span class="material-symbols-outlined search-icon" aria-hidden="true">search</span>
+        <input
+          id="job-search-query"
+          class="text-input"
+          type="search"
+          name="q"
+          maxlength="120"
+          value="{{ search_query }}"
+          placeholder="Search role, company, or skill (e.g. Frontend, Python)"
+        >
+        <button class="button button--primary" type="submit">Search jobs</button>
+      </form>
+    </div>
+
+    <section class="profile-completion" id="profile" aria-labelledby="profile-strength-title">
+      <div class="completion-ring" style="--completion: {{ profile_completion }}%">
+        <span>{{ profile_completion }}%</span>
+      </div>
+      <div class="completion-copy">
+        <h2 id="profile-strength-title">Profile strength</h2>
+        {% if incomplete_fields %}
+          <p>{{ completed_profile_fields }} of {{ profile_total }} profile details complete.</p>
+          <p class="completion-hint">Add {{ incomplete_fields|join(", ") }} to help recruiters find you.</p>
+        {% else %}
+          <p>Your profile is complete and ready to be discovered.</p>
+        {% endif %}
+      </div>
+    </section>
+  </section>
+
+  <section class="student-metrics" aria-label="Application summary">
+    <article class="metric-card" id="applications">
+      <span class="metric-icon material-symbols-outlined" aria-hidden="true">send</span>
+      <div>
+        <span class="metric-label">Applications</span>
+        <strong class="metric-value" id="application-count">{{ application_count }}</strong>
+      </div>
+    </article>
+    <article class="metric-card">
+      <span class="metric-icon material-symbols-outlined metric-icon--orange" aria-hidden="true">star</span>
+      <div>
+        <span class="metric-label">Shortlisted</span>
+        <strong class="metric-value" id="shortlisted-count">{{ shortlisted_count }}</strong>
+      </div>
+    </article>
+    <article class="metric-card" id="saved">
+      <span class="metric-icon material-symbols-outlined metric-icon--orange" aria-hidden="true">bookmark</span>
+      <div>
+        <span class="metric-label">Saved jobs</span>
+        <strong class="metric-value" id="saved-count">{{ saved_count }}</strong>
+      </div>
+    </article>
+  </section>
+
+  {% if search_query %}
+    <section class="dashboard-section search-results-section" id="search-results" aria-labelledby="search-results-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Opportunity search</p>
+          <h2 id="search-results-title">Results for “{{ search_query }}”</h2>
+        </div>
+        <span class="section-count">{{ search_results|length }}{% if search_results|length == 30 %}+{% endif %} found</span>
+      </div>
+      {% if search_results %}
+        <div class="job-list job-list--search">
+          {% for job in search_results %}
+            {{ job_card(job) }}
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <span class="material-symbols-outlined" aria-hidden="true">search_off</span>
+          <h3>No openings found</h3>
+          <p>Try a different title, company, location, or skill.</p>
+        </div>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  <div class="student-opportunity-grid">
+    <section class="dashboard-section" id="recommendations" aria-labelledby="recommendations-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Picked for your profile</p>
+          <h2 id="recommendations-title">Recommended jobs</h2>
+        </div>
+        <span class="section-count">Skill match</span>
+      </div>
+      {% if recommendations %}
+        <div class="job-list">
+          {% for match in recommendations %}
+            {{ job_card(match.job, match.matched_skills, match.match_percentage) }}
+          {% endfor %}
+        </div>
+      {% elif not student.skills %}
+        <div class="empty-state">
+          <span class="material-symbols-outlined" aria-hidden="true">person_search</span>
+          <h3>Add skills to get recommendations</h3>
+          <p>Your profile does not list any skills yet, so we cannot match you to current openings.</p>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <span class="material-symbols-outlined" aria-hidden="true">work_off</span>
+          <h3>No skill matches just yet</h3>
+          <p>We could not find active openings that match the skills in your profile. Try searching all jobs or check back soon.</p>
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="dashboard-section closing-section" id="closing-soon" aria-labelledby="closing-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Do not miss your chance</p>
+          <h2 id="closing-title"><span class="material-symbols-outlined" aria-hidden="true">schedule</span> Closing soon</h2>
+        </div>
+      </div>
+      {% if closing_soon %}
+        <div class="closing-list">
+          {% for job in closing_soon %}
+            {% set days_left = (job.deadline - today).days %}
+            <article class="closing-item" data-job-id="{{ job.id }}">
+              <span class="company-mark company-mark--small" aria-hidden="true">{{ job.company.name[0]|upper }}</span>
+              <div class="closing-item-copy">
+                <h3><a class="job-detail-link" href="{{ url_for('auth.job_detail', job_id=job.id) }}">{{ job.title }}</a></h3>
+                <p>{{ job.company.name }}{% if job.location %} <span aria-hidden="true">·</span> {{ job.location }}{% endif %}</p>
+                <span class="job-compensation">{{ job.compensation or "Compensation not specified" }}</span>
+              </div>
+              <span class="closing-deadline{% if days_left <= 2 %} closing-deadline--urgent{% endif %}">
+                {% if days_left == 0 %}Closes today{% else %}{{ days_left }} day{% if days_left != 1 %}s{% endif %} left{% endif %}
+              </span>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state empty-state--compact">
+          <span class="material-symbols-outlined" aria-hidden="true">event_available</span>
+          <h3>No urgent deadlines</h3>
+          <p>No active openings close in the next 7 days.</p>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+
+<nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+  <a class="mobile-nav-link is-active" href="#dashboard">
+    <span class="material-symbols-outlined" aria-hidden="true">home</span><span>Home</span>
+  </a>
+  <a class="mobile-nav-link" href="{{ url_for('auth.job_search') }}">
+    <span class="material-symbols-outlined" aria-hidden="true">work</span><span>Jobs</span>
+  </a>
+  <a class="mobile-nav-link" href="{{ url_for('auth.my_applications') }}">
+    <span class="material-symbols-outlined" aria-hidden="true">assignment</span><span>Applications</span>
+  </a>
+  <a class="mobile-nav-link" href="#saved">
+    <span class="material-symbols-outlined" aria-hidden="true">bookmark</span><span>Saved</span>
+  </a>
+  <a class="mobile-nav-link" href="{{ url_for('auth.student_profile') }}">
+    <span class="material-symbols-outlined" aria-hidden="true">person</span><span>Profile</span>
+  </a>
+</nav>
+{% endblock %}
